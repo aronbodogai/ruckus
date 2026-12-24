@@ -120,6 +120,10 @@ test('plays a whole game on three phones and a paired TV, with a reload, a dropp
       seen.add('reveal');
       await expect(host.page.locator('body.reveal .story')).toBeVisible();
       await Promise.all([accessible(tv.page), accessible(host.page)]);
+      // Everyone's hand is named, on the TV and on the phones, and the winner's cards stand out.
+      await expect(tv.page.locator('.hand-tag')).toHaveCount(3);
+      await expect(host.page.locator('.hand-tag')).toHaveCount(3);
+      expect(await tv.page.locator('.card.made').count()).toBeGreaterThan(0);
       await shot(tv.page, 'tv-reveal');
       await shot(host.page, 'phone-reveal');
       // The reveal lasts 10 seconds, unless everyone is ready.
@@ -129,7 +133,7 @@ test('plays a whole game on three phones and a paired TV, with a reload, a dropp
       }
       await expect(tv.page.getByText('Round 2 of 2')).toBeVisible({ timeout: 1500 });
     }
-    const active = await Promise.all(phones.map(peer => peer.page.locator('.controls .light').isEnabled({ timeout: 200 }).catch(() => false)));
+    const active = await Promise.all(phones.map(peer => peer.page.locator('.mine .controls .light').isEnabled({ timeout: 200 }).catch(() => false)));
     const peer = phones[active.indexOf(true)];
     if (!peer) { await tv.page.waitForTimeout(100); continue; }
     turns++;
@@ -154,7 +158,7 @@ test('plays a whole game on three phones and a paired TV, with a reload, a dropp
     if (turns === 2) {
       // A reload and a dropped connection both come back to the same seat and turn.
       await peer.page.reload();
-      await expect(peer.page.locator('.controls .light')).toHaveText('Call 2');
+      await expect(peer.page.locator('.mine .controls .light')).toHaveText('Call 2');
       await peer.page.context().setOffline(true);
       await peer.page.context().setOffline(false);
     }
@@ -163,8 +167,8 @@ test('plays a whole game on three phones and a paired TV, with a reload, a dropp
       await shot(peer.page, 'phone-community');
       await shot(tv.page, 'tv-community');
     }
-    await peer.page.locator('.controls .light').click();
-    await expect(peer.page.locator('.controls .light')).toBeHidden();
+    await peer.page.locator('.mine .controls .light').click();
+    await expect(peer.page.locator('.mine .controls .light')).toBeHidden();
   }
   expect([...seen].sort()).toEqual(['reveal', 'shared']);
   expect(turns).toBeGreaterThanOrEqual(6);
@@ -224,7 +228,7 @@ test('connects a TV before there is a room, and plays with bots only', async ({ 
   await shot(phone.page, 'lobby-bots');
   await shot(tv.page, 'tv-lobby-bots');
   await phone.page.getByRole('button', { name: 'Start with 3 players' }).click();
-  const act = phone.page.locator('.controls .light');
+  const act = phone.page.locator('.mine .controls .light');
   while (!await tv.page.locator('.tv.reveal').isVisible()) {
     if (await act.isEnabled({ timeout: 100 }).catch(() => false)) await act.click();
     await tv.page.waitForTimeout(100);
@@ -279,6 +283,51 @@ test('connects a TV with the camera button, and says so when the camera is block
     expect(outside).toEqual([]);
     await page.context().close();
   }
+});
+
+test('plays a move chosen before the turn, but not after somebody has raised', async ({ browser, baseURL, request }) => {
+  const seats = [await admit(request, 'rooms', { name: 'Ada' })];
+  const { room } = seats[0]!;
+  for (const name of ['Ben', 'Cleo']) seats.push(await admit(request, 'join', { room, name }));
+  const phones = await Promise.all(seats.map(async seat => {
+    const peer = await open(browser, baseURL!, 360, 740);
+    await peer.page.addInitScript(([key, value]) => { localStorage.setItem(key!, value!); localStorage.setItem('ruckus:rules', '1'); },
+      ['ruckus:seat:' + room, JSON.stringify({ room, token: seat.token })]);
+    await peer.page.goto('/room/' + room);
+    return peer.page;
+  }));
+  await phones[0]!.locator('.start .main').click();
+  await expect(phones[0]!.locator('.table')).toBeVisible();
+  await expect(async () => expect(await Promise.all(phones.map(page => page.locator('.table.mine').count()))).toContain(1)).toPass();
+  const first = (await Promise.all(phones.map(page => page.locator('.table.mine').count()))).indexOf(1);
+  const [now, next, last] = [0, 1, 2].map(step => phones[(first + step) % 3]!) as [Page, Page, Page];
+  const pick = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+  // A choice can be taken back, and changed.
+  await pick(next, 'Fold').click();
+  await expect(next.getByText('Fold plays on your turn. Tap again to undo.')).toBeVisible();
+  await pick(next, 'Fold').click();
+  await expect(next.getByText('Choose now, and it plays on your turn')).toBeVisible();
+  await pick(next, 'Raise by more').click();
+  await pick(next, 'Raise by 2').click();
+  await pick(last, 'Check').click();
+  await expect(pick(last, 'Check')).toHaveAttribute('aria-pressed', 'true');
+  await accessible(last);
+  await touchable(last);
+  await shot(last, 'phone-queued');
+  await pick(now, 'Check').click();
+  // The raise plays by itself. The check behind it does not.
+  await expect(last.getByText('Someone raised, so your check did not play. Choose again.')).toBeVisible();
+  await expect(last.getByRole('heading', { name: 'Your turn' })).toBeVisible();
+  await expect(pick(last, 'Call 2')).toBeEnabled();
+  await accessible(last);
+  await shot(last, 'phone-dropped');
+  await last.waitForTimeout(1200);
+  await expect(last.getByRole('heading', { name: 'Your turn' })).toBeVisible();
+  await pick(now, 'Call 2').click();
+  await pick(last, 'Call 2').click();
+  await expect(now.locator('.story')).toBeVisible();
+  for (const page of phones) await page.context().close();
 });
 
 test('fits eight players on the smallest phone, a short laptop and the TV', async ({ browser, baseURL, request }) => {

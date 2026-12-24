@@ -45,6 +45,12 @@ export function awaited({ match, seats }: Pick<RoomModel, 'match' | 'seats'>): s
   return playing.length ? playing : people;
 }
 
+/** What a player may choose before their turn comes, or null if they have no turn left in this betting round. */
+function optionsAhead(match: Match, player: Player): Options | null {
+  const waiting = match.phase === 'deal' || match.phase === 'betting' && match.actor !== player.id && (!player.acted || player.bet < match.topBet);
+  return waiting && player.card !== null && !player.folded && player.chips > 0 ? optionsFor(match, player.id) : null;
+}
+
 export function project(room: RoomModel, access: Access) {
   const { match } = room;
   const viewer = access.seatId === undefined ? undefined : match?.players.find(player => player.id === access.seatId);
@@ -57,6 +63,8 @@ export function project(room: RoomModel, access: Access) {
     ready: room.ready, awaited: awaited(room),
     /** Set only on your turn. */
     options,
+    /** Set while your turn is still to come. The same options would hold if nobody bets before you. */
+    ahead: match && viewer ? optionsAhead(match, viewer) : null,
   };
 }
 

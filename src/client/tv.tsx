@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import type { MatchView, View } from '../shared/projection';
 import { Card, Stack, useSecondsLeft } from './pieces';
+import { Celebration, HandTag, handsAtReveal, winningCards } from './hands';
 import { Moves } from './motion';
 import { finalStory, nameIn, revealStory, roundLabel, statusOf } from './story';
 import { cardLabel, catalog, chips, number, text } from './text';
@@ -21,12 +22,15 @@ function Seats({ view, match }: { view: View; match: MatchView }) {
   const name = nameIn(view);
   const open = match.phase === 'reveal';
   const ready = view.ready;
+  const hands = handsAtReveal(match);
+  const lifts = winningCards(match);
   return <ul className={'tv-seats' + (match.players.length > 6 ? ' many' : '')} style={{ gridTemplateColumns: 'repeat(' + match.players.length + ', minmax(0, 1fr))' }}>
     {match.players.map(player => {
       const winner = match.result?.won.some(item => item.id === player.id);
       return <li key={player.id} data-seat={player.id} className={(player.folded || !player.dealt ? 'dim' : '') + (match.actor === player.id ? ' active' : '')}>
         {player.dealt ? <Card card={player.card} look={!open ? 'back' : player.folded ? 'folded' : winner ? 'winner' : 'face'}
-          label={cardLabel(player.card)} /> : <div className="card empty" />}
+          label={cardLabel(player.card)} lift={winner ? lifts.get(player.card!) : undefined} /> : <div className="card empty" />}
+        <HandTag held={hands.get(player.id)} player={player} />
         <div className="stack-slot"><Stack count={player.chips} unit={match.chipUnit} /></div>
         <strong>{name(player.id)}</strong>
         <span>{chips(player.chips)}</span>
@@ -67,14 +71,15 @@ export function Tv({ view, offset }: { view: View; offset: number }) {
     <span>{roundLabel(view, match)}</span></header>;
   if (match.phase === 'reveal') {
     const { headline, lines } = revealStory(view, match);
-    return <main className="tv reveal"><div className="tv-stage">{top}
+    const lifts = winningCards(match);
+    return <main className={'tv reveal' + (match.shared.length ? ' with-hands' : '')}><div className="tv-stage">{top}
       <div className="tv-middle"><h1>{headline}</h1>
         <div className="tv-side">
-          {match.shared.length > 0 && <div className="tv-shared small">{match.shared.map((card, index) => <Card key={index} card={card} label={cardLabel(card)} />)}</div>}
+          {match.shared.length > 0 && <div className="tv-shared small">{match.shared.map((card, index) => <Card key={index} card={card} label={cardLabel(card)} lift={lifts.get(card!)} />)}</div>}
           <div className="tv-story">{lines.map(line => <p key={line}>{line}</p>)}
             {view.awaited.length > 0 && <p className="tv-ready">{text('readyCount', { count: view.ready.length, total: view.awaited.length })} · {text('nextIn', { count: seconds })}</p>}</div></div></div>
       <Seats view={view} match={match} />
-    </div></main>;
+    </div><Celebration match={match} /></main>;
   }
   const actor = match.players.find(player => player.id === match.actor);
   const raiser = match.players.find(player => player.last?.type === 'raise' && player.bet === match.topBet);

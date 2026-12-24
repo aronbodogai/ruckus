@@ -66,7 +66,7 @@ const cardCodes = 'In Classic a card is its number, 1 to 10. In Community cards 
 const instructions = [
   'Read get_rules first. Then create or join a room and keep your token private: it is your seat.',
   'Loop: call wait_for_change with your latest view.revision until view.options is not null. That means it is your turn.',
-  'view.options says what is allowed: toCall is what a call costs you, at most all you have, canCheck is whether you may check, maxRaise is the most you may raise by (0 means no raise).',
+  'view.options says what is allowed: toCall is what a call costs you, at most all you have, canCheck is whether you may check, maxRaise is the most you may raise by (0 means no raise). view.ahead shows the same while your turn is still to come, and can change until then.',
   'Then call check, call, raise or fold with view.match.turn. In view.match.players every card except your own is visible while you are in the game; your own card is null until the reveal.',
   cardCodes,
   'The game continues by itself 10 seconds after each reveal, or at once when every seat in view.awaited has called ready. Stop when view.match.phase is finished; view.match.ranking has the result.',

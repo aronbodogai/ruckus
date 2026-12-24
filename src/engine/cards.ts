@@ -89,6 +89,23 @@ export function handOf(card: number, shared: readonly number[]): Hand {
   return make('high', ...ranks.slice(0, 5));
 }
 
+/** The cards that make a hand what it is, in the groups in which they are shown: a full house is three cards, then two. */
+export function madeOf(card: number, shared: readonly number[]): number[][] {
+  const cards = [card, ...shared];
+  const { kind, score } = handOf(card, shared);
+  const [, first = 0, second = 0] = score;
+  const all = (rank: number) => cards.filter(item => rankOf(item) === rank);
+  if (kind === 'high') return [all(first)];
+  if (kind === 'pair' || kind === 'three' || kind === 'four') return [all(first)];
+  if (kind === 'twoPair') return [all(first), all(second)];
+  // With two threes, only two cards of the lower one count.
+  if (kind === 'fullHouse') return [all(first), all(second).slice(0, 2)];
+  const suit = [0, 1, 2, 3].find(item => cards.filter(other => suitOf(other) === item).length >= 5);
+  if (kind === 'flush') return [cards.filter(item => suitOf(item) === suit).sort((left, right) => right - left).slice(0, 5)];
+  return [4, 3, 2, 1, 0].map(step => first - step).map(rank => rank === 1 ? ace : rank)
+    .map(rank => [all(rank).find(item => kind === 'straight' || suitOf(item) === suit)!]);
+}
+
 export function compareHands(left: Hand, right: Hand): number {
   for (let index = 0; index < Math.max(left.score.length, right.score.length); index++) {
     const difference = (left.score[index] ?? 0) - (right.score[index] ?? 0);
