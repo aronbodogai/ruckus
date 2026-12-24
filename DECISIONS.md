@@ -8,7 +8,42 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 
 ### Bootstrap (2026-12-24)
 
-- Exported from `party-game-template` at `88369fc3990e70fac7b3a98a1952f77d9b9c9fe8`. The folder name `untitled-party-game` is a placeholder until the owner names the game.
+- Exported from `party-game-template` at `88369fc3990e70fac7b3a98a1952f77d9b9c9fe8`, whose content is identical to template `main` at `95e5641bdbe0630e2f8193f478d937135997e0ac`. Name "Ruckus" (slug `ruckus`) picked by the agent at the owner's request; no game rules exist yet.
+- Requirements updated to template `main` at `9cdee93f39f22949593885562047f2a4de191ccb` (2026-12-24).
+- `GAME_RULES.md` filled from the owner's "Indian Poker PRD" (Claude doc, 2026-12-24; copy in `docs/PRD.md`). The PRD's proposed answers to its open questions are used as it says; anything it leaves open is TBD.
+- Raise cap (owner's call, 2026-12-24): with Fixed amount the host picks 1 to 50 chips, default 5; the host can also remove the cap with No limit. This adds a ninth lobby setting to the PRD's eight.
+- First to act (owner's call, 2026-12-24): a random seat in round 1, then the next seat each round, so the first turn visibly travels round the table on the TV. Skipping players who are out is the agent's reading.
+- Raise size (owner's call, 2026-12-24): the raise cap limits each raise, not the total for the betting round; the smallest raise is 1 chip. Measuring a raise on top of the current top bet is the agent's reading.
+- Second betting round (owner's call, 2026-12-24): the same player starts as in the first; if they folded, the next seat still in. Also skipping an all-in starter is the agent's reading.
+- Long Elimination games (owner's call, 2026-12-24): not a problem, so no round limit and no rising ante. The template's 4-hour limit on every room stays as a technical safeguard (agent).
+- Watching (owner's call, 2026-12-24): players who are out of the game do not see cards before the reveal, so they cannot tip anyone off. Giving any other spectator the same TV view, and letting a player who only folded this round keep seeing the others' cards, are the agent's readings.
+- Comeback stack of 0 (owner's call, 2026-12-24): a busted player is out and watches until the game ends. Ending early when one player has all the chips is the agent's reading.
+- Remaining gaps (owner accepted the agent's suggestions, 2026-12-24): equal chips share the place, also for first, and so do players who bust in the same round; up to 8 spectators with the TV's view; AI agents allowed, labelled, host can switch them off; narration and animated How to Play; works with no internet on the LAN; look from the owner's mockups.
+- Chip stacks (owner's request, 2026-12-24): players with more chips get a visibly bigger stack by their name. The shared scale, the pot's stack and the smaller reveal cards that make room are the agent's choices.
+- Build approval (owner, 2026-12-24): rules, requirements, overrides and look approved; the headless build starts.
+
+### Made while building (2026-12-24, by the agent)
+
+- A comeback stack is paid at the start of the next round, so nobody gets one after the last round and it cannot change the final ranking.
+- Nobody can raise when no other player could answer the raise. Folding is allowed also when checking is free.
+- The deal and the opening of the shared cards take 3 seconds each, the reveal 10 seconds. After that the game goes on by itself.
+- The 4-hour limit takes effect at the end of a round.
+- Seats can be removed only in the lobby. A new TV replaces the connected one. A rematch goes back to the lobby with the same seats and settings.
+- Someone who hosts and plays has one credential for both, instead of the template's separate host and player tokens: it is one phone.
+- Names have at most 16 characters, so that eight of them fit on the TV.
+- Not in this stage: agent login through Cloudflare Access (NFR-MCP-8), problem reports (NFR-REP-1 to 8) and hosting (NFR-ENV-7).
+
+### Requirements tuned to the rules (2026-12-24, by the agent; approved by the owner the same day)
+
+- NFR-PERF-1, NFR-PERF-2, NFR-CAP-1, NFR-CAP-2, NFR-CAP-4, NFR-MCP-2: tests use scripted players, because the game has no bots (§2). Latency target relaxed to 500 ms through the profile, because turns take seconds (§3).
+- NFR-CAP-5: the host picks 1 to 30 rounds and Elimination has no round limit; the 4-hour limit stays (§3).
+- NFR-L10N-3 and NFR-L10N-6 dropped, and the language lock switched off: English only (§6).
+- NFR-UX-3: one dark purple theme instead of dark and light, as in the mockups (§6). The smoke test's "check both themes" step does not apply.
+- NFR-GAME-1 to 4 added: chips balance, a folded 10 stays secret, turn timeout, pace (§3, §4, §5, §7).
+
+## Repository
+
+- Public repository on GitHub with a protected `main` (owner's call, 2026-12-24): changes need a pull request, and the `quality` and `secrets` checks must pass. `secrets` scans every commit with TruffleHog (owner's request); `quality` scans the current files. No approving review is required, because the owner works alone (agent, same as the owner's other games).
 
 ## Inherited from the template (2026-12-03)
 
@@ -31,4 +66,5 @@ Platform defaults carried over from Mystery Stock Market and Time Budget. They h
 - **Tests:** Vitest for the engine (Node) and the Worker (`@cloudflare/vitest-pool-workers`, workerd); Playwright for one end-to-end game with WebSocket frame scanning.
 - **Deploy:** Cloudflare Workers Builds deploys `main`; GitHub Actions runs the `quality` check required to merge.
 - **UI:** dark and light themes from `prefers-color-scheme` with a saved override; up/down and state always carry an arrow or text, never colour alone.
+- **Requirements from AnalyzeForever (owner's call, 2026-12-24):** automatic handling of user reports (NFR-REP-1 to 8, on by default through `userReports`), quality before load-time and size targets, open tabs after a release (NFR-REL-9), a content security policy (NFR-SEC-8) and no player text as HTML (NFR-SEC-9). Adapted by the agent: the rows keep AnalyzeForever's IDs, so NFR-REL-8 is unused here; mid-game reports may not reveal hidden state; and, unlike AnalyzeForever, reports need no third-party CAPTCHA, because games make no outside requests (NFR-LIC-5); NFR-REP-8 limits cover spam.
 - **How to Play (owner's call, 2026-12-03):** new games default to an animated, captioned walkthrough and generated English narration, following the scene-based approach in Mystery Stock Market and Time Budget.

@@ -1,0 +1,106 @@
+{
+  "rules": [
+    { "title": "The idea", "text": [
+      "Everyone gets one card from 1 to 10. You see everybody's card except your own. Bet on whether yours is the best.",
+      "The deck has 20 cards: two of each number. It is shuffled again every round." ] },
+    { "title": "A round", "text": [
+      "Everyone pays the ante into the pot and gets a card. Then there is one round of betting, in seat order.",
+      "After the betting, all cards flip, including folded ones. The highest card among the players still in takes the pot. Equal cards split it, and an odd chip goes to whoever acts first.",
+      "If everyone else folds, the last player takes the pot. The cards still flip, also the shared ones.",
+      "A random seat acts first in round 1. After that the first turn moves to the next seat each round." ] },
+    { "title": "Your turn", "text": [
+      "Check: stay in for free. You can do this only when there is nothing to call.",
+      "Call: match the top bet.",
+      "Raise: match the top bet and add at least 1 chip. The raise cap limits every single raise. With the cap on Smallest stack, you can raise by at most the smallest stack among players who are still in and have chips left, including yours. With Fixed amount, the host sets the most you can add. With No limit, you can bet all you have, and you get back what nobody can match. Nobody can raise when all the others still in are all-in.",
+      "Fold: give up the round and what you have put in.",
+      "If your time runs out, you check when that is possible and fold when it is not." ] },
+    { "title": "Folding a 10", "text": [
+      "If you fold and your card was a 10, you pay 10 extra chips, or all you have left if that is less. It goes into the main pot at the reveal. Nobody announces it before then, but the others can see your card." ] },
+    { "title": "All-in", "text": [
+      "If you cannot cover a call or the ante, you put in all you have. You can win only the part of the pot you matched. The rest becomes a side pot for the others.",
+      "Chips that nobody matched go back to their owner and do not count as winnings." ] },
+    { "title": "Community cards mode", "text": [
+      "After the first betting round, two shared cards open. If at least two players can still bet, there is a second betting round.",
+      "Your hand is your card and the two shared cards. A run of three, such as 6-7-8, beats a pair, and a pair beats a high card. A 10 does not wrap round to 1. Between two hands of the same kind, the higher cards decide; if all are equal, the pot is split." ] },
+    { "title": "How the game ends", "text": [
+      "Fixed rounds: most chips after the last round wins. If you run out of chips, you come back next round with the comeback stack and pay the ante from it. If the host set that to 0, you are out.",
+      "Elimination: when you run out of chips, you are out. The last player with chips wins. There is no round limit. Whoever lasted longer ranks higher.",
+      "Players who finish level, or go out in the same round, share the place. Players who are out watch without seeing the cards until each reveal." ] }
+  ],
+  "ex": {
+    "s1": "You see everyone's card except your own. The best card still in at the end takes the pot.",
+    "s2": "On your turn you check, call, raise or fold. A bold raise can scare off a better card.",
+    "s3": "Careful when you fold. If your hidden card was a ten, it costs you ten extra chips at the reveal.",
+    "s4": "After the betting, all cards flip at once. The highest card still in wins every chip in the pot.",
+    "s5": "In Community cards mode, two shared cards join every hand, and you bet again. A run beats a pair, and a pair beats a high card.",
+    "s6": "After the last round, the most chips wins. In Elimination, the last player with chips wins."
+  },
+  "scenes": { "s1": "See every card but yours", "s2": "Your turn", "s3": "Folding a 10", "s4": "The reveal", "s5": "Community cards", "s6": "Winning" },
+  "guide": {
+    "animated": "Watch", "written": "Read", "play": "Play", "pause": "Pause", "replay": "Play again", "previous": "Back", "next": "Next",
+    "scene": "{at} of {total}", "progress": "Scene progress", "choose": "Choose a scene", "you": "You", "extra": "10 extra chips", "shared": "Shared cards",
+    "mute": "Mute", "unmute": "Unmute", "captionsOnly": "No recording for this scene, so it runs on its caption."
+  },
+  "errors": {
+    "BAD_INPUT": "That did not look right. Check it and try again.",
+    "INVALID_NAME": "Enter a name of 1 to 16 characters.",
+    "ROOM_MISSING": "No open room has that code. Check it with the host.",
+    "ROOM_FULL": "This room already has 8 players. You can still watch.",
+    "ROOM_LOCKED": "The game has started. You can watch now and join the rematch.",
+    "DUPLICATE_NAME": "Someone at the table has that name. Pick another one.",
+    "UNAUTHORIZED": "This device has no place in the room any more. Join again.",
+    "AGENTS_DISABLED": "The host does not allow AI agents in this room.",
+    "WRONG_PHASE": "That is not possible right now.",
+    "NOT_YOUR_TURN": "It is not your turn.",
+    "STALE_TURN": "That turn is over. Look at the table and choose again.",
+    "CANNOT_CHECK": "Someone has bet. Call, raise or fold.",
+    "NOTHING_TO_CALL": "There is nothing to call. Check, raise or fold.",
+    "CANNOT_RAISE": "You cannot raise now: you have too few chips, or nobody can answer the raise.",
+    "RAISE_TOO_BIG": "That raise is too big. Choose a smaller one.",
+    "TOO_FEW_SEATS": "You need at least 2 players to start.",
+    "SEAT_MISSING": "That player has already left.",
+    "PAIR_EXPIRED": "That TV code is wrong or has expired. Ask the host for a new one.",
+    "SPECTATORS_FULL": "8 people are already watching this room.",
+    "RATE_LIMIT": "Too many tries. Wait a minute and try again.",
+    "ROOM_LIMIT": "You already have 3 open rooms. Finish one first.",
+    "ROOM_CLOSED": "This room has closed. Create a new one.",
+    "ALREADY_APPLIED": "That was already done.",
+    "NOT_FINISHED": "The game is not over yet.",
+    "CONNECTION_LOST": "The connection dropped. Try again in a moment.",
+    "INTERNAL": "Something went wrong. Reload the page; you keep your seat."
+  },
+  "ui": {
+    "brand": "Ruckus", "tagline": "Everyone knows your card. Except you.",
+    "pitch": "See every card but your own, then bet that yours is the best.",
+    "name": "Your name", "roomCode": "Room code", "create": "Create a room", "createHint": "Start a new game and invite the table.",
+    "join": "Join", "joinTitle": "Join a room", "watch": "Watch only", "hostOnly": "Host without playing", "useTv": "Use this screen as the TV",
+    "howTo": "How to Play", "gotIt": "Got it", "close": "Close", "leave": "Leave", "resume": "Back to room {code}",
+    "pairTitle": "Connect this TV", "pairHelp": "On the host's phone, tap Connect a TV and enter the code here.", "tvCode": "TV code", "pair": "Connect",
+    "lobbyHost": "Set up the game", "lobbyGuest": "You're in, {name}", "lobbyWatch": "Waiting for the game", "waitHost": "The host starts the game.",
+    "players": "Players", "playerCount": "{count} of {max}", "host": "Host", "you": "You", "agent": "AI agent", "removeSeat": "Remove {name}", "nobody": "Nobody has joined yet.",
+    "invite": "Invite", "inviteHelp": "Scan the code, or open the link and enter {code}.", "inviteQr": "QR code that opens this room", "copy": "Copy link", "copied": "Copied",
+    "connectTv": "Connect a TV", "tvHelp": "Open {link} on the TV and enter this code. It works once, for 5 minutes.",
+    "joinOn": "Join on your phone", "settings": "Settings", "settingsLocked": "Settings lock when the game starts.", "less": "Less: {label}", "more": "More: {label}",
+    "mode": "Mode", "classic": "Classic", "community": "Community cards", "end": "Game end", "rounds": "Fixed rounds", "elimination": "Elimination",
+    "cap": "Raise cap", "stack": "Smallest stack", "fixed": "Fixed amount", "none": "No limit",
+    "set_capChips": "Most you can raise", "set_rounds": "Rounds", "set_startingChips": "Starting chips", "set_ante": "Ante", "set_turnSeconds": "Turn timer", "set_comeback": "Comeback stack",
+    "secondsShort": "{count} s", "allowAgents": "Allow AI agents to join", "needPlayers": "Waiting for at least 2 players", "start": "Start with {count} players",
+    "roundOf": "Round {round} of {total}", "roundOnly": "Round {round}", "secondBetting": "Community cards, second betting round",
+    "pot": "Pot {count}", "potLines": "chips in the pot", "youHave": "You have {count}", "toCall": "{count} to call", "nothingToCall": "Nothing to call", "chips": "{count} chips", "chipOne": "1 chip",
+    "dealing": "New cards", "opening": "Shared cards open", "yourTurn": "Your turn", "turnOf": "{name}'s turn", "thinkingAbout": "{name} is thinking", "startsFirst": "{name} starts",
+    "secondsLeft": "{count} seconds left", "hidden": "Hidden", "hiddenCard": "Hidden card", "cardOf": "Card {card}", "sharedCards": "Shared cards, part of every hand",
+    "check": "Check", "call": "Call {count}", "callAllIn": "All-in for {count}", "raise": "Raise", "raiseBy": "Raise by {count}", "fold": "Fold", "raiseLess": "Raise by less", "raiseMore": "Raise by more",
+    "capStack": "You can raise by up to {count}, the smallest stack", "capFixed": "You can raise by up to {count}, the raise cap", "capOwn": "You can raise by up to {count}, all you have", "noRaise": "You cannot raise now",
+    "foldWarning": "Folding a 10 costs you 10 extra chips", "tilt": "Tilt your phone away so nobody sees their own card",
+    "st_in": "In", "st_thinking": "Thinking", "st_out": "Out", "st_allIn": "All-in", "st_back": "Back with {count}",
+    "st_check": "Checked", "st_call": "Called {count}", "st_raise": "Raised {count}", "st_fold": "Folded", "st_timeFold": "Time up, folded", "st_timeCheck": "Time up, checked",
+    "st_winner": "Winner", "st_side": "Won {count}", "st_lost": "Lost", "st_penalty": "Folded, −{count}",
+    "youOut": "You're out. Watch the rest here.", "watching": "You're watching",
+    "wins": "{name} wins {count}", "split": "{names} split {count}", "alsoWins": "{name} takes a side pot of {count}.", "everyoneFolded": "Everyone else folded.",
+    "penalty": "{name} folded a 10. That costs {count} extra chips, and they go into the pot.", "bust": "{name} is out of chips.", "bustOut": "{name} is out of the game.",
+    "hand_run": "{name} has a run.", "hand_pair": "{name} has a pair.", "hand_high": "{name} has the best high card.", "nextRound": "Next round in {count}", "finalSoon": "Final result in {count}",
+    "finalAfter": "Final result, {count} rounds", "finalAfterOne": "Final result, 1 round", "winsGame": "{name} wins", "sharedWin": "{names} share the win", "chipsAtEnd": "{count} chips at the end",
+    "rematchTv": "The host can start a rematch from their phone.", "rematch": "Rematch", "export": "Download replay", "place": "Place {place}",
+    "connecting": "Connecting", "reconnecting": "Reconnecting", "closed": "Disconnected", "version": "Version {version}"
+  }
+}

@@ -10,6 +10,11 @@ Drive the caption, scene state and clip from the same key. Check play, pause and
 
 | Caption key | What the scene shows | English MP3 | Voice and model | Generated on |
 | --- | --- | --- | --- | --- |
-| `ex.s1` | Objective and starting state | `src/client/narration/en/s1.mp3` | TBD | Pending |
+| `ex.s1` | Goal: see every card but your own, bet on who holds the best one | `src/client/narration/en/s1.mp3` | TBD | Pending |
+| `ex.s2` | Your first turn: check, call, raise or fold | `src/client/narration/en/s2.mp3` | TBD | Pending |
+| `ex.s3` | Folding a 10: the 10-chip penalty shown at the reveal | `src/client/narration/en/s3.mp3` | TBD | Pending |
+| `ex.s4` | The reveal: all cards flip, the highest card still in takes the pot | `src/client/narration/en/s4.mp3` | TBD | Pending |
+| `ex.s5` | Community cards mode: two shared cards and a second betting round | `src/client/narration/en/s5.mp3` | TBD | Pending |
+| `ex.s6` | How the game ends: most chips, or the last player with chips | `src/client/narration/en/s6.mp3` | TBD | Pending |
 
 Record the generator plan, permitted use and required attribution before publishing the clips.

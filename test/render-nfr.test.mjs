@@ -10,7 +10,7 @@ const profile = () => JSON.parse(readFileSync(new URL('game.profile.json', root)
 test('renders the committed profile with no leftover placeholders or directives', () => {
   const out = render(baseline, profile());
   assert.doesNotMatch(out, /\{\{|<!-- if|<!-- endif/);
-  assert.match(out, /NFR-CAP-5 \| Game length cap/);
+  assert.match(out, /NFR-CAP-5(?: †)? \| Game length cap/);
 });
 
 test('profile values fill placeholders', () => {
@@ -50,6 +50,23 @@ test('How to Play keeps written rules and renders animation and narration indepe
   const written = render(baseline, { ...defaults, narration: false, rulesVideo: false });
   assert.match(written, /It includes written rules\./);
   assert.doesNotMatch(written, /NFR-UX-8|NFR-UX-9|NFR-LIC-1|NFR-L10N-7|NFR-PERF-5/);
+});
+
+test('user report requirements follow the profile and the general rules always render', () => {
+  const on = render(baseline, { ...profile(), userReports: true });
+  const off = render(baseline, { ...profile(), userReports: false });
+  for (let n = 1; n <= 8; n++) {
+    assert.ok(on.includes(`| NFR-REP-${n} |`), `NFR-REP-${n} rendered`);
+    assert.ok(!off.includes(`| NFR-REP-${n} |`), `NFR-REP-${n} removed`);
+  }
+  assert.match(on, /plus what a player chooses to send in a problem report/);
+  assert.doesNotMatch(off, /problem report|Automatic handling of user reports/);
+  for (const out of [on, off]) {
+    assert.match(out, /Quality comes first/);
+    assert.match(out, /\| NFR-REL-9 \| Releases and open tabs/);
+    assert.match(out, /\| NFR-SEC-8 \| Content security policy/);
+    assert.match(out, /\| NFR-SEC-9 \| Player text/);
+  }
 });
 
 test('an override replaces cells, marks the row and is listed with its reason', () => {

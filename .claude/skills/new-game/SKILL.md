@@ -27,7 +27,7 @@ Map the rules to `game.profile.json`:
 | §3 Flow and timing | `rounds.count`, `rounds.hardCap`, `maxGameHours`, `timing`, `latencyP95Ms`, `settleBudgetMs` |
 | §4.4 Randomness | `seededRandomness` |
 | §5 Hidden information | `hiddenInformation` (false only if the table is empty / "none") |
-| §6 Languages and presentation | `languages`, `gameLanguageLock`, `narration`, `rulesVideo`, `offlineLan` |
+| §6 Languages and presentation | `languages`, `gameLanguageLock`, `narration`, `rulesVideo`, `offlineLan`, `userReports` |
 
 Tuning heuristics (each one that changes a baseline target becomes an override with a reason):
 
@@ -35,7 +35,7 @@ Tuning heuristics (each one that changes a baseline target becomes an override w
 - `turn-based` → NFR-PERF-1 can relax (e.g. p95 ≤ 500 ms); add a turn-timeout requirement.
 - Hidden information with timing side channels → add a requirement that public frames do not leak it (delay or batch publication).
 - Small tables (max ≤ 6) → NFR-CAP-1/3 follow automatically from `players.max`; no override needed.
-- Keep `narration` and `rulesVideo` enabled by default. Set either flag to false when the game rules opt out of English narration or the animated walkthrough, respectively. Conditions remove the corresponding rows. Apply the same approach to TV and MCP.
+- Keep `narration` and `rulesVideo` enabled by default. Set either flag to false when the game rules opt out of English narration or the animated walkthrough, respectively. Conditions remove the corresponding rows. Apply the same approach to TV, MCP and `userReports`.
 - Rules that cap length differently (e.g. 19 rounds, cap 24) → `rounds.count` / `rounds.hardCap`.
 
 Rows the rules make meaningless are dropped with `{"drop": true, "reason": "..."}`. Rows the rules change get only the changed cells (`requirement`, `target`, `check`). New needs go in `nfrAdditions` with IDs `NFR-GAME-1`, `NFR-GAME-2`, … Every reason cites the rules section, e.g. `"GAME_RULES §3: bids are measured to the millisecond"`. Copy §7 of the rules into these verbatim; they win over your heuristics.

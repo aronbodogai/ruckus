@@ -23,6 +23,7 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 - **Table size (from the rules):** {{players.min}}–{{players.max}} seats, up to {{spectators.max}} spectators<!-- if tv.enabled --> and {{tv.max}} TV displays<!-- endif --> per room. Timing model: `{{timing}}`.
 - **Production domain:** `https://{{domain}}`, a subdomain of `aroncreates.com` (stage 2). Current stage: {{stage}}.
 - **Out of scope:** payments, analytics, accounts for browser play.
+- **Quality comes first.** The load-time and size targets in NFR-PERF-3 are guides. When one conflicts with visual quality, such as smooth, detailed animations, keep the quality and show a loading indicator. Requirements for latency, frame rate, fair play, security and privacy stay firm.
 - Each requirement has an ID (`NFR-<area>-<n>`), a measurable target and how it is checked.
 
 ## Performance and latency
@@ -31,7 +32,7 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 | --- | --- | --- | --- |
 | NFR-PERF-1 | Action round trip from phone to every connected screen | p95 ≤ {{latencyP95Ms}} ms on local Wi-Fi with {{players.max}} seats | Timestamped log over a full-room bot game |
 | NFR-PERF-2 | Round resolution (bots act + engine settle + broadcast) | ≤ {{settleBudgetMs}} ms server time with {{players.max}} seats | Timer around the settle path in a Vitest run |
-| NFR-PERF-3 | First load of the SPA on a phone over LAN | Interactive in ≤ 3 s; JS ≤ 300 KB gzip | `vite build` size report; phone stopwatch |
+| NFR-PERF-3 | First load of the SPA on a phone over LAN | Interactive in ≤ 3 s and JS around 300 KB gzip, as guides; anything slower shows a loading indicator | `vite build` size report; phone stopwatch |
 | NFR-PERF-4 | Animations and timers | 60 fps on a mid-range phone; honour `prefers-reduced-motion` | Browser performance panel with both motion settings |
 <!-- if narration -->
 | NFR-PERF-5 | English narration starts after pressing Play | First clip starts in ≤ 500 ms on local Wi-Fi. Each clip is ≤ 250 KB. | Check file sizes and time a cold start on a phone. |
@@ -59,6 +60,7 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 | NFR-REL-5 | Dev-server restart | A room in progress resumes after `npm run dev` restarts | Manual: restart mid-game, rejoin |
 | NFR-REL-6 | Timers | Deadlines run from Durable Object alarms, not client clocks; client shows server time with an offset | Alarm tests; clock-skewed browser check |
 | NFR-REL-7 | Bad input | Every client message is validated with zod; invalid ones get an error code and change nothing | Protocol fuzz test |
+| NFR-REL-9 | Releases and open tabs | A tab opened before a release can still open every screen, or asks the player to reload; reloading keeps the seat | Deploy a new build, then use every screen in an old tab during a game |
 
 ## Security, fair play and privacy
 
@@ -74,8 +76,10 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 | NFR-SEC-3 | Tokens | Player, host<!-- if tv.enabled -->, TV<!-- endif --> and spectator tokens are 128-bit random; the Worker stores hashes | Token generation and storage inspection |
 | NFR-SEC-4 | LAN exposure | Dev server binds to the LAN only while a party runs; nothing on a public interface | `--host` flag documented; firewall check |
 | NFR-SEC-5 | Secrets | API keys only in ignored `.dev.vars`, the OS keychain or GitHub/Cloudflare secrets | TruffleHog in the local gate and CI |
-| NFR-SEC-6 | Personal data | Only a display name is collected; no analytics or third-party trackers | Network tab shows no outside requests during a game |
+| NFR-SEC-6 | Personal data | Only a display name is collected<!-- if userReports -->, plus what a player chooses to send in a problem report<!-- endif -->; no analytics or third-party trackers | Network tab shows no outside requests during a game |
 | NFR-SEC-7 | Spam limits | Per IP (or agent account): ≤ 10 rooms per hour, ≤ 10 joins per minute, ≤ 3 open rooms; empty lobbies close after {{lobbyIdleMinutes}} minutes | Script that loops creates and joins is refused past each limit |
+| NFR-SEC-8 | Content security policy | The browser may run scripts from, and connect to, only the hosts the game needs; by default that is its own origin | Read the response headers; play a full game with no policy errors in the console |
+| NFR-SEC-9 | Player text | Display names and any other text from players or agents are never rendered as HTML | Search check in the quality gate; join with a name that contains HTML |
 
 ## Usability, accessibility and devices
 
@@ -165,6 +169,25 @@ An AI agent can play a whole game with no browser, under the same rules and info
 | NFR-OBS-3 | Client errors | Uncaught errors show a toast with a code and log the room code | Throw a test error in dev |
 | NFR-OBS-4 | Health view | Local-only `/api/health`; 404 in production | Hit it locally and in production |
 
+<!-- if userReports -->
+## Automatic handling of user reports
+
+Players can report a problem right where they are likely to notice one, above all next to results the game calculated. Each report is handled automatically up to a proposed fix. A person decides what goes live. These requirements apply from stage 2, when the game is hosted.
+
+| ID | Requirement | Target | Check |
+| --- | --- | --- | --- |
+| NFR-REP-1 | Report where it happens | The report option sits next to round results, scores and final standings. The report carries what is needed to reproduce the problem, and the player sees what is sent. Until the game ends, it holds nothing that player may not see | Send a report from each such place and reproduce the problem from the report alone; scan a mid-game report for hidden state |
+| NFR-REP-2 | Queued | Every accepted report is queued durably; an outage or a usage limit delays reports but never loses them | Stop the process, send reports, start it again |
+| NFR-REP-3 | Starts on arrival | A new report starts the process by itself, without a schedule that looks for new ones | Send a report and time the start |
+| NFR-REP-4 | Pre-qualified cheaply | A small model stops spam, empty reports and anything that is not about the game, with minimal effort | Send "thanks" and an empty complaint; no fix starts |
+| NFR-REP-5 | Fix as a pull request | A more capable agent takes the qualified reports, confirms the problem and opens a pull request, or says why there is no fix | Report a known bug and follow it to the pull request |
+| NFR-REP-6 | A person decides | A person reviews every pull request; the process never merges, deploys or changes the live site or its data | Review the agents' access and the branch protection |
+| NFR-REP-7 | Untrusted text | Report text describes a problem and never gives the agents instructions; agents get only the access their step needs | Send a report that contains instructions |
+| NFR-REP-8 | Limited and traceable | The number of reports and agent runs is limited, and the outcome of every report can be looked up | Exceed the limits; look up a rejected report |
+
+Each game records in `DECISIONS.md`: whether a person approves a qualified report before a fix starts, where the queue and outcomes live, which models do each step, and the limits.
+
+<!-- endif -->
 ## Assets, licensing and third-party services
 
 | ID | Requirement | Target | Check |

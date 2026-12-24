@@ -1,0 +1,221 @@
+{
+ "version": 1,
+ "seats": [
+  {
+   "id": "034a0bcd-69ce-4d9f-9ce3-9b14fa1919b4",
+   "name": "Emma"
+  },
+  {
+   "id": "f4b96ad7-c760-4364-89f7-84e2e5b11161",
+   "name": "Hugó"
+  },
+  {
+   "id": "5e5b40f0-69bd-4632-a964-b503757cf218",
+   "name": "Feri"
+  }
+ ],
+ "settings": {
+  "mode": "classic",
+  "end": "elimination",
+  "cap": "none",
+  "rounds": 10,
+  "startingChips": 10,
+  "ante": 3,
+  "capChips": 5,
+  "turnSeconds": 60,
+  "comeback": 10
+ },
+ "seed": "c3279161e2bb1b9f933b4b209a4ff7f0",
+ "startedAt": 1798109066663,
+ "events": [
+  {
+   "at": 1798109069668,
+   "type": "tick"
+  },
+  {
+   "at": 1798109071852,
+   "type": "move",
+   "id": "034a0bcd-69ce-4d9f-9ce3-9b14fa1919b4",
+   "move": {
+    "type": "raise",
+    "by": 2
+   }
+  },
+  {
+   "at": 1798109075516,
+   "type": "move",
+   "id": "f4b96ad7-c760-4364-89f7-84e2e5b11161",
+   "move": {
+    "type": "fold"
+   }
+  },
+  {
+   "at": 1798109078366,
+   "type": "move",
+   "id": "5e5b40f0-69bd-4632-a964-b503757cf218",
+   "move": {
+    "type": "call"
+   }
+  },
+  {
+   "at": 1798109088381,
+   "type": "tick"
+  },
+  {
+   "at": 1798109091391,
+   "type": "tick"
+  },
+  {
+   "at": 1798109095129,
+   "type": "move",
+   "id": "f4b96ad7-c760-4364-89f7-84e2e5b11161",
+   "move": {
+    "type": "check"
+   }
+  },
+  {
+   "at": 1798109097762,
+   "type": "move",
+   "id": "5e5b40f0-69bd-4632-a964-b503757cf218",
+   "move": {
+    "type": "check"
+   }
+  },
+  {
+   "at": 1798109100097,
+   "type": "move",
+   "id": "034a0bcd-69ce-4d9f-9ce3-9b14fa1919b4",
+   "move": {
+    "type": "check"
+   }
+  },
+  {
+   "at": 1798109110106,
+   "type": "tick"
+  },
+  {
+   "at": 1798109113119,
+   "type": "tick"
+  },
+  {
+   "at": 1798109117820,
+   "type": "move",
+   "id": "5e5b40f0-69bd-4632-a964-b503757cf218",
+   "move": {
+    "type": "raise",
+    "by": 2
+   }
+  },
+  {
+   "at": 1798109120901,
+   "type": "move",
+   "id": "f4b96ad7-c760-4364-89f7-84e2e5b11161",
+   "move": {
+    "type": "call"
+   }
+  },
+  {
+   "at": 1798109130910,
+   "type": "tick"
+  },
+  {
+   "at": 1798109133912,
+   "type": "tick"
+  },
+  {
+   "at": 1798109137172,
+   "type": "move",
+   "id": "f4b96ad7-c760-4364-89f7-84e2e5b11161",
+   "move": {
+    "type": "check"
+   }
+  },
+  {
+   "at": 1798109139169,
+   "type": "move",
+   "id": "5e5b40f0-69bd-4632-a964-b503757cf218",
+   "move": {
+    "type": "check"
+   }
+  },
+  {
+   "at": 1798109149190,
+   "type": "tick"
+  },
+  {
+   "at": 1798109152205,
+   "type": "tick"
+  },
+  {
+   "at": 1798109154994,
+   "type": "move",
+   "id": "5e5b40f0-69bd-4632-a964-b503757cf218",
+   "move": {
+    "type": "raise",
+    "by": 22
+   }
+  },
+  {
+   "at": 1798109159279,
+   "type": "move",
+   "id": "f4b96ad7-c760-4364-89f7-84e2e5b11161",
+   "move": {
+    "type": "fold"
+   }
+  },
+  {
+   "at": 1798109169288,
+   "type": "tick"
+  },
+  {
+   "at": 1798109172305,
+   "type": "tick"
+  },
+  {
+   "at": 1798109182328,
+   "type": "tick"
+  },
+  {
+   "at": 1798109185336,
+   "type": "tick"
+  },
+  {
+   "at": 1798109187584,
+   "type": "move",
+   "id": "5e5b40f0-69bd-4632-a964-b503757cf218",
+   "move": {
+    "type": "raise",
+    "by": 1
+   }
+  },
+  {
+   "at": 1798109189638,
+   "type": "move",
+   "id": "f4b96ad7-c760-4364-89f7-84e2e5b11161",
+   "move": {
+    "type": "call"
+   }
+  },
+  {
+   "at": 1798109199643,
+   "type": "tick"
+  }
+ ],
+ "ranking": [
+  {
+   "id": "5e5b40f0-69bd-4632-a964-b503757cf218",
+   "chips": 30,
+   "place": 1
+  },
+  {
+   "id": "f4b96ad7-c760-4364-89f7-84e2e5b11161",
+   "chips": 0,
+   "place": 2
+  },
+  {
+   "id": "034a0bcd-69ce-4d9f-9ce3-9b14fa1919b4",
+   "chips": 0,
+   "place": 3
+  }
+ ]
+}

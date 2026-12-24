@@ -1,6 +1,6 @@
 # Agent instructions
 
-{{GAME_NAME}}: real-time party game. Cloudflare Worker + Durable Objects, React SPA, pure TypeScript engine. Phones are controllers; any browser can be the TV board.
+Ruckus: real-time party game. Cloudflare Worker + Durable Objects, React SPA, pure TypeScript engine. Phones are controllers; any browser can be the TV board.
 
 Prefer built-in solutions (Workers, Durable Objects, platform features) over new dependencies. When a small change to a requirement would make the implementation much simpler, ask the user.
 

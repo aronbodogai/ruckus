@@ -2,3 +2,5 @@
 PUBLIC_ORIGIN=""
 # MCP at /mcp without Cloudflare Access (local only; never set in production)
 MCP_DEV_LOGIN="1"
+# Optional, local only: seconds per turn phase for slow MCP playtest clients (rules: 20)
+# DEV_TURN_SECONDS="60"
