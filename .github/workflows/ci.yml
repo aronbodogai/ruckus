@@ -19,18 +19,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Install TruffleHog
-        shell: bash
-        run: |
-          set -euo pipefail
-          version=3.100.1
-          archive=trufflehog_${version}_linux_amd64.tar.gz
-          checksums=trufflehog_${version}_checksums.txt
-          url=https://github.com/trufflesecurity/trufflehog/releases/download/v${version}
-          mkdir -p .tools/trufflehog
-          cd .tools/trufflehog
-          curl -fsSLO "$url/$archive"
-          curl -fsSLO "$url/$checksums"
-          grep -F "$archive" "$checksums" | sha256sum --check --strict
-          tar -xf "$archive" trufflehog
+      - uses: ./.github/actions/trufflehog
       - run: npm run check
+
+  # The quality job scans the files as they are now; this one scans every commit.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/trufflehog
+      - run: .tools/trufflehog/trufflehog git "file://$PWD" --no-update --no-verification --fail --fail-on-scan-errors

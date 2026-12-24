@@ -41,6 +41,10 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 - NFR-UX-3: one dark purple theme instead of dark and light, as in the mockups (§6). The smoke test's "check both themes" step does not apply.
 - NFR-GAME-1 to 4 added: chips balance, a folded 10 stays secret, turn timeout, pace (§3, §4, §5, §7).
 
+## Repository
+
+- Public repository on GitHub with a protected `main` (owner's call, 2026-12-24): changes need a pull request, and the `quality` and `secrets` checks must pass. `secrets` scans every commit with TruffleHog (owner's request); `quality` scans the current files. No approving review is required, because the owner works alone (agent, same as the owner's other games).
+
 ## Inherited from the template (2026-12-03)
 
 Platform defaults carried over from Mystery Stock Market and Time Budget. They hold unless `GAME_RULES.md` or a later decision says otherwise.
