@@ -1,0 +1,18 @@
+{
+  "name": "party-game-template",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.16.0"
+  },
+  "scripts": {
+    "creds": "node scripts/check-creds.mjs",
+    "nfr": "node scripts/render-nfr.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "check": "node scripts/render-nfr.mjs --check && npm test && node scripts/third-party.mjs --check && node scripts/secret-scan.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  }
+}

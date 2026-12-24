@@ -1,0 +1,34 @@
+# Decisions
+
+Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followed as written, and every owner's call. Newest first. One line per decision; say who decided ("owner's call") when it was not derived from the rules.
+
+## Game-specific
+
+<!-- The new-game skill adds a dated section here: one line per NFR override (ID, change, rules section) and per rule interpretation. -->
+
+### Bootstrap (2026-12-24)
+
+- Exported from `party-game-template` at `88369fc3990e70fac7b3a98a1952f77d9b9c9fe8`. The folder name `untitled-party-game` is a placeholder until the owner names the game.
+
+## Inherited from the template (2026-12-03)
+
+Platform defaults carried over from Mystery Stock Market and Time Budget. They hold unless `GAME_RULES.md` or a later decision says otherwise.
+
+- **Runtime:** one Cloudflare Worker. Each room is a SQLite-backed Durable Object (WebSocket Hibernation, alarms) storing a snapshot plus an append-only action log; the snapshot is written after every accepted action.
+- **Determinism:** the engine is pure and seeded; a game is its seed + ordered actions. Hosts can export a finished game (`<slug>-game-v1`) for bug reports; only finished games, so nothing hidden leaks.
+- **Identity:** player, host, TV and spectator credentials are separate 128-bit tokens; the Worker stores hashes. Kicked in the lobby = removed; kicked mid-game = seat frozen.
+- **Retries:** client action `seq` starts from the current timestamp and increments (persisted per room); the server ignores any `seq` ≤ the last applied one for that seat.
+- **Timers:** deadlines run from Durable Object alarms; clients show server time with an offset.
+- **Cleanup:** idle lobbies close after 30 minutes; finished rooms after 1 hour; every game has a hard time cap.
+- **Rate limits:** per IP (or agent account) with exact rolling limits; Cloudflare's built-in Rate Limiting binding is acceptable when a new Durable Object class would block branch previews.
+- **Hosting (owner's call, 2026-12-03):** every game is served from its own subdomain of `aroncreates.com`, by default `<slug>.aroncreates.com`, as a Workers custom domain (Wrangler creates the DNS record and certificate). `workers.dev` is off, so the subdomain is the only public URL. The renderer rejects any other domain.
+- **Local origin:** empty `PUBLIC_ORIGIN` in `.dev.vars` makes join links and QR codes use the request origin (localhost or LAN IP).
+- **TV pairing:** short-lived random 6-digit codes with collision retry; the room code stays in the TV URL so it reconnects after a reload.
+- **Language:** the host picks the game language in the lobby; from the countdown until the next lobby every screen uses it, so the whole table reads the same rule wording.
+- **Done means played by agents (owner's call, 2026-12-03):** every change is play-tested to the end through `/mcp` by subagents in separate seats (`playtest` skill) and written up in `playtests/`. So the MCP server is built in stage 1 with the engine, before the browser UI; `.mcp.json` registers the local server as `game-local`. Every work session starts with `npm run creds`; agents never enter credentials.
+- **MCP (public from stage 2):** `/mcp` on the same Worker with the MCP TypeScript SDK's stateless handler; each tool call opens a short WebSocket to the room so agents get the same validation, limits and projection as people. Cloudflare Access Managed OAuth guards `/mcp` only; `MCP_DEV_LOGIN=1` skips it in local dev and tests. Agent seats are labelled and hosts can turn them off.
+- **Health:** `/api/health` answers only when `PUBLIC_ORIGIN` is empty (local dev).
+- **Tests:** Vitest for the engine (Node) and the Worker (`@cloudflare/vitest-pool-workers`, workerd); Playwright for one end-to-end game with WebSocket frame scanning.
+- **Deploy:** Cloudflare Workers Builds deploys `main`; GitHub Actions runs the `quality` check required to merge.
+- **UI:** dark and light themes from `prefers-color-scheme` with a saved override; up/down and state always carry an arrow or text, never colour alone.
+- **How to Play (owner's call, 2026-12-03):** new games default to an animated, captioned walkthrough and generated English narration, following the scene-based approach in Mystery Stock Market and Time Budget.
