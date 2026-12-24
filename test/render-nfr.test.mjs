@@ -10,7 +10,7 @@ const profile = () => JSON.parse(readFileSync(new URL('game.profile.json', root)
 test('renders the committed profile with no leftover placeholders or directives', () => {
   const out = render(baseline, profile());
   assert.doesNotMatch(out, /\{\{|<!-- if|<!-- endif/);
-  assert.match(out, /NFR-CAP-5 \| Game length cap/);
+  assert.match(out, /NFR-CAP-5(?: †)? \| Game length cap/);
 });
 
 test('profile values fill placeholders', () => {

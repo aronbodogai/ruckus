@@ -1,31 +1,31 @@
 # Ruckus design system
 
-<!-- Fill from GAME_RULES.md §6 "Visual mood". Keep the structure; replace the values. -->
+A late-night card table: deep purple, bright yellow, and numbers big enough to read from the sofa. The reveal turns the whole TV yellow. The owner's mockups are in `docs/mockups/index.html`; where they differ from `GAME_RULES.md`, the rules win (the mockup lobby still allows a fixed raise cap of 1 to 200, default 10; the rule is 1 to 50, default 5).
 
-One-paragraph description of the mood (e.g. "a stopwatch: tabular digits, fine tick marks, restrained amber"). Prefer system fonts so the game works offline on the LAN.
+Fonts: Big Shoulders Display (700, 900) for numbers and winners, Familjen Grotesk (400, 600, 700) for everything else. The game bundles both so it works offline.
 
 ## Tokens
 
-Define on `:root`. Start from the device's colour preference and persist a local override.
+Define on `:root`. One theme on every device.
 
-| Role | Dark | Light |
-| --- | --- | --- |
-| Canvas | `#10121a` | `#f1f0f7` |
-| Surface | `#191c27` | `#ffffff` |
-| Inset | `#12141e` | `#f7f6fc` |
-| Raised | `#242838` | `#e9e8f3` |
-| Border | `#34394c` | `#c7c6d6` |
-| Primary text | `#f3f3fa` | `#1b1d2b` |
-| Secondary text | `#b8bcd0` | `#55596c` |
-| Interactive indigo | `#a9a9ff` | `#4b42bd` |
-| Game accent | TBD | TBD |
-| Connected | `#96e0c0` | `#135f45` |
+| Role | Value |
+| --- | --- |
+| Canvas | `#1c1230` |
+| Raised, lines | `#3d2b62` |
+| Control outline | `#8a76b8` |
+| Card back | `#a48be0` |
+| Card face | `#fffdf5`, ink `#1c1230` |
+| Primary text | `#f6f2ff` |
+| Secondary text | `#d6cbee`, `#c4b7e0` on the TV |
+| Accent (pot, active turn, main action) | `#ffd23f`, ink `#1c1230` |
+| Fold | text `#ffb3a0`, outline `#ff9a80` |
+| Reveal canvas (TV) | `#ffd23f`, ink `#1c1230` |
 
 Radii: 10 px controls, 16 px panels, 24 px full sections. Spacing on a 4 px grid.
 
 ## Rules
 
-- Indigo only for interactive elements.
+- Yellow marks the pot, the active turn, the main action and the reveal, nothing else.
 - At most two font weights per screen; tabular numerals for scores and timers.
 - State (phase, connection, winner, up/down) always has text or an arrow, not colour alone.
 - Touch targets ≥ 44 px; usable at 360 px; TV mode enlarges scores for 3 m reading.
@@ -35,8 +35,11 @@ Radii: 10 px controls, 16 px panels, 24 px full sections. Spacing on a 4 px grid
 ## Screens
 
 - **Home:** premise, limits, create or join.
-- **Lobby:** room code centred; host reveals invite link + QR, pairs a TV, adds bots, picks the game language, starts.
+- **Lobby:** room code centred; host reveals invite link + QR, pairs a TV, changes the settings, starts.
 - **How to Play:** open on entering the room and keep reachable in the lobby and during play. Show written rules and, when enabled, captioned scenes that animate a worked round. See `NARRATION.md` for the scene plan and audio.
-- **Game:** TBD from the rules.
+- **Phone, your turn:** everyone else's cards, own card as a dashed question mark, pot, own chips, amount to call, raise stepper up to the cap, fold, and check or call.
+- **Phone, waiting:** the same cards, disabled buttons, whose turn it is, and the reminder to tilt the phone away. Community cards mode adds the two shared cards.
+- **TV, betting:** pot, whose turn, timer, and every seat in table order with a face-down card, chips and last action. Community cards mode adds the shared cards.
+- **TV, reveal:** all cards flip at once; winner, folded cards and any fold-a-10 penalty are called out.
 - **Results:** ranking, tie-breaks explained, export for the host.
 - **TV (`/tv`):** pairing form, then the public board.

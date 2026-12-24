@@ -2,8 +2,8 @@
 
 <!--
   Highest authority in the repository after the owner's words. Filled from the
-  owner's "Indian Poker PRD" of 2026-12-24 (copy in docs/PRD.md). TBD marks
-  what the PRD does not decide; the agent asks about TBDs instead of guessing.
+  owner's "Indian Poker PRD" of 2026-12-24 (copy in docs/PRD.md). Gaps the PRD left
+  were settled with the owner the same day; see DECISIONS.md.
   After editing, run the new-game skill (/new-game).
 -->
 
@@ -17,10 +17,10 @@
 ## 2. Table
 
 - **Players:** min 2, max 8, all in one room
-- **Spectators:** eliminated players watch. Others allowed? TBD, max TBD
+- **Spectators:** eliminated players watch from their seats. Up to 8 others may watch, with the same view as the TV
 - **TV board:** yes; one TV per room
 - **Bots:** no computer-controlled players
-- **AI agents (MCP):** in real games TBD (local playtests always use it)
+- **AI agents (MCP):** allowed in real games, labelled as agents; the host can switch them off
 
 ## 3. Flow and timing
 
@@ -101,7 +101,7 @@ Three of a kind is impossible, because each number appears only twice.
 - **Fixed rounds:** the most chips after the last round wins. Busted players get the comeback stack, once per bust. If the host set it to 0, a busted player is out and watches until the game ends; if only one player has chips left, the game ends early.
 - **Elimination:** busted players are out and watch. The last player with chips wins.
 - The TV shows the final ranking, and the host can start a rematch with the same settings.
-- Ranking of players who finish level: TBD
+- Players who finish with equal chips share the place, also for first. In Elimination, whoever lasted longer ranks higher, and players who bust in the same round share the place.
 
 ### 4.4 Randomness
 
@@ -122,12 +122,12 @@ A neighbour who glances at your phone can see their own card. The deal screen re
 
 - **Required languages:** en only (the PRD's proposed answer)
 - **Optional languages:** none
-- **Same language for the whole table once a game starts?** yes; there is only one
-- **Generated English narration:** TBD (template default: yes)
-- **Animated How to Play walkthrough:** TBD (template default: yes)
-- **Must work with no internet on the LAN:** TBD
+- **Same language for the whole table once a game starts?** not needed; English only
+- **Generated English narration:** yes
+- **Animated How to Play walkthrough:** yes; it shows a Classic round, the hidden own card, folding a 10 and the reveal
+- **Must work with no internet on the LAN:** yes
 - **Players can report problems, handled automatically up to a proposed fix?** yes (template default, once hosted)
-- **Visual mood:** TBD; the owner's "Indian Poker mockups" design is the starting point
+- **Visual mood:** the owner's mockups (`docs/mockups/index.html`): deep purple table, bright yellow for the pot, turn and reveal, huge condensed numbers
 
 ## 7. Overrides of the baseline NFR
 
@@ -141,5 +141,4 @@ Real money or anything that can be cashed out; computer-controlled players; remo
 
 ## 9. Open questions
 
-- Final ranking when players finish level, and when several bust in the same round of Elimination.
-- Every TBD above.
+None.

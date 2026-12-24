@@ -6,7 +6,7 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 ## Scope and assumptions
 
 - **Stack:** Cloudflare Worker + SQLite-backed Durable Objects (WebSocket Hibernation API, alarms), run locally through Vite + `@cloudflare/vite-plugin` (workerd); React SPA; a pure TypeScript game engine shared by client and server; zod for the wire protocol.
-- **Table size (from the rules):** 2–16 seats, up to 8 spectators and 4 TV displays per room. Timing model: `timed-rounds`.
+- **Table size (from the rules):** 2–8 seats, up to 8 spectators and 1 TV displays per room. Timing model: `turn-based`.
 - **Production domain:** `https://ruckus.aroncreates.com`, a subdomain of `aroncreates.com` (stage 2). Current stage: 1.
 - **Out of scope:** payments, analytics, accounts for browser play.
 - **Quality comes first.** The load-time and size targets in NFR-PERF-3 are guides. When one conflicts with visual quality, such as smooth, detailed animations, keep the quality and show a loading indicator. Requirements for latency, frame rate, fair play, security and privacy stay firm.
@@ -16,8 +16,8 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 
 | ID | Requirement | Target | Check |
 | --- | --- | --- | --- |
-| NFR-PERF-1 | Action round trip from phone to every connected screen | p95 ≤ 250 ms on local Wi-Fi with 16 seats | Timestamped log over a full-room bot game |
-| NFR-PERF-2 | Round resolution (bots act + engine settle + broadcast) | ≤ 100 ms server time with 16 seats | Timer around the settle path in a Vitest run |
+| NFR-PERF-1 † | Action round trip from phone to every connected screen | p95 ≤ 500 ms on local Wi-Fi with 8 seats | Timestamped log over a full-room game with scripted players |
+| NFR-PERF-2 † | Action and round resolution (engine settle + broadcast) | ≤ 100 ms server time with 8 seats | Timer around the settle path in a Vitest run |
 | NFR-PERF-3 | First load of the SPA on a phone over LAN | Interactive in ≤ 3 s and JS around 300 KB gzip, as guides; anything slower shows a loading indicator | `vite build` size report; phone stopwatch |
 | NFR-PERF-4 | Animations and timers | 60 fps on a mid-range phone; honour `prefers-reduced-motion` | Browser performance panel with both motion settings |
 | NFR-PERF-5 | English narration starts after pressing Play | First clip starts in ≤ 500 ms on local Wi-Fi. Each clip is ≤ 250 KB. | Check file sizes and time a cold start on a phone. |
@@ -27,11 +27,11 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 
 | ID | Requirement | Target | Check |
 | --- | --- | --- | --- |
-| NFR-CAP-1 | Performance at the largest room | All NFR-PERF targets met with 16 seats, 8 spectators and 4 TVs connected | Full-room bot game with spectator and TV tabs |
-| NFR-CAP-2 | Concurrent rooms on one dev machine | ≥ 5 rooms playing at once without NFR-PERF-1 slipping | Bot-only load script opening 5 rooms |
-| NFR-CAP-3 | Seat counts | 2–16 seats work on phone, PC and TV layouts | Roster and standings at min, mid and max seats |
-| NFR-CAP-4 | Stored state per room | ≤ 1 MB (snapshot + action log) for a full game at max seats | Durable Object storage size after a bot game |
-| NFR-CAP-5 | Game length cap | A game ends after 24 rounds (hard cap 24) or 4 hours, whichever is first; idle lobbies close after 30 minutes | Engine and Durable Object alarm tests |
+| NFR-CAP-1 † | Performance at the largest room | All NFR-PERF targets met with 8 seats, 8 spectators and 1 TVs connected | Full-room game with scripted players plus spectator and TV tabs |
+| NFR-CAP-2 † | Concurrent rooms on one dev machine | ≥ 5 rooms playing at once without NFR-PERF-1 slipping | Load script with scripted players opening 5 rooms |
+| NFR-CAP-3 | Seat counts | 2–8 seats work on phone, PC and TV layouts | Roster and standings at min, mid and max seats |
+| NFR-CAP-4 † | Stored state per room | ≤ 1 MB (snapshot + action log) for a full game at max seats | Durable Object storage size after a 30-round game with 8 scripted players |
+| NFR-CAP-5 † | Game length cap | Fixed rounds ends after the host's 1 to 30 rounds (default 10); Elimination has no round limit; every game ends after 4 hours; idle lobbies close after 30 minutes | Engine and Durable Object alarm tests |
 
 ## Reliability, recovery and determinism
 
@@ -66,7 +66,7 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 | --- | --- | --- | --- |
 | NFR-UX-1 | Screen sizes | Phone from 360 px, PC up to 1920 px, TV at 1920×1080 read from 3 m; no horizontal scroll | Device emulation at 360, 1440 and 1920 px |
 | NFR-UX-2 | Accessibility | WCAG 2.2 AA contrast; keyboard reachable; labelled icon buttons; state never shown by colour alone | axe scan; keyboard-only playthrough |
-| NFR-UX-3 | Design system | `DESIGN.md` is the visual source of truth: tokens on `:root`, dark and light mode, indigo only for interactive elements | Visual review in both schemes |
+| NFR-UX-3 † | Design system | `DESIGN.md` is the visual source of truth: tokens on `:root`, one dark purple theme on every device, yellow for the pot, the active turn and the main action | Visual review against `docs/mockups/index.html` |
 | NFR-UX-4 | Onboarding | A new player understands the rules in ≤ 2 minutes. How to Play opens on entering a room and remains available from the lobby and during play. It includes written rules and an animated walkthrough. | Hallway test with one new player. Open How to Play again during a game. |
 | NFR-UX-5 | Dialogs | Every pop-up closes with Close, Escape and a click outside, except the one-time rules gate | Manual check per dialog |
 | NFR-UX-6 | Touch targets | ≥ 44×44 px on phones | Device emulation measurement |
@@ -78,12 +78,9 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 
 | ID | Requirement | Target | Check |
 | --- | --- | --- | --- |
-| NFR-L10N-1 | No hard-coded text | Every UI string lives in the type-checked catalogs; required: en, hu; optional: ko | Typecheck fails on a missing key |
+| NFR-L10N-1 | No hard-coded text | Every UI string lives in the type-checked catalogs; required: en; optional: none | Typecheck fails on a missing key |
 | NFR-L10N-2 | Server sends codes, not sentences | Events, errors and rules travel as code + params, rendered on each device | Protocol review |
-| NFR-L10N-3 | Rule text parity | Each rule text conveys the same information in every required language | Test over every rule template |
-| NFR-L10N-4 | Game language lock | Once a game starts, every screen uses the host's game language | Room test with mixed device languages |
 | NFR-L10N-5 | Formatting | Numbers, money, times and percentages use `Intl` per locale | Formatter unit tests |
-| NFR-L10N-6 | Review of machine-written text | Every new non-English string is listed for native-speaker review before a party | Generated review file checked by the gate |
 | NFR-L10N-7 | Captioned English narration | Use the English `ex.s1`, `ex.s2`, … captions as the narration script. Keep the matching caption visible throughout each clip. Advance after the clip or, when audio is unavailable, after enough time to read the caption. Languages without recordings use their own captions. | Play the English clips with captions, including after a scene jump if available. Check a missing clip and a language without recordings. |
 
 ## Maintainability and code quality
@@ -116,7 +113,7 @@ An AI agent can play a whole game with no browser, under the same rules and info
 | ID | Requirement | Target | Check |
 | --- | --- | --- | --- |
 | NFR-MCP-1 | MCP server | Streamable HTTP at `/mcp` on the same Worker | MCP Inspector lists the tools |
-| NFR-MCP-2 | Full game, headless | Every player and host action has a tool, including reading the rules | Scripted MCP client plays a full game with bots |
+| NFR-MCP-2 † | Full game, headless | Every player and host action has a tool, including reading the rules | Scripted MCP clients play a full game in every seat |
 | NFR-MCP-3 | Same rules, same limits | Same engine and per-viewer projection as the WebSocket | Leak test over MCP responses |
 | NFR-MCP-4 | Waiting without a socket | `wait_for_change` returns on a visible change or within 30 s | Agent completes a round with only waits and actions |
 | NFR-MCP-5 | One schema | Tool inputs/outputs derive from the zod protocol; codes + params plus localized text; errors say how to recover | Schema snapshot test |
@@ -156,7 +153,7 @@ Each game records in `DECISIONS.md`: whether a person approves a qualified repor
 | --- | --- | --- | --- |
 | NFR-LIC-1 | Generate and bundle English narration | Generate one MP3 per approved English caption with ElevenLabs. Serve the clips as local app assets and record the caption keys, paths, voice, model and generation date in `NARRATION.md`. Regenerate affected clips when captions change. | Verify that every English scene has a clip and manifest entry. Play the walkthrough on an offline LAN. |
 | NFR-LIC-2 | Generator terms | The generator's plan and attribution rules cover the intended distribution | Terms checked when the plan changes |
-| NFR-LIC-3 | Original content | Credit the inspiration (none); no copied names, art or music | Review names and assets before release |
+| NFR-LIC-3 | Original content | Credit the inspiration (the hidden-card poker game in The Genius); no copied names, art or music | Review names and assets before release |
 | NFR-LIC-4 | Fonts and libraries | Every bundled font and package licence allows redistribution; listed in `THIRD_PARTY.md` | `node scripts/third-party.mjs --check` |
 | NFR-LIC-5 | No runtime dependencies | No external requests while playing | Same as NFR-SEC-6 |
 
@@ -166,7 +163,6 @@ Each game records in `DECISIONS.md`: whether a person approves a qualified repor
 
 - Coverage floors: engine ≥ 90% lines; viewer projection 100% branches.
 - End-to-end: one scripted game with a host, two players and a TV; every WebSocket frame scanned.
-- Balance: 3 seeded bot games per rule set at full capacity complete without a degenerate outcome.
 
 ## Definition of done
 
@@ -195,6 +191,34 @@ Each game records in `DECISIONS.md`: whether a person approves a qualified repor
 7. Finish the game; check results on every screen and export the replay.
 8. Check both themes and play one round with no internet uplink.
 
+## Game-specific requirements
+
+Added by the game rules; not in the baseline.
+
+| ID | Requirement | Target | Check |
+| --- | --- | --- | --- |
+| NFR-GAME-1 | Chips balance | The total number of chips never changes, except for comeback stacks; it balances in 1,000 simulated games per mode, including side pots and odd chips | Seeded simulation in the engine tests |
+| NFR-GAME-2 | A folded 10 stays secret | Before the reveal, nothing sent to the player who folded, the TV or spectators shows that the card was a 10 or that a penalty is due | Leak test that folds a 10 and scans every frame and MCP response until the reveal |
+| NFR-GAME-3 | Turn timeout | When the timer ends the server checks if it can and folds if it cannot, also for an offline phone | Durable Object alarm test with the player disconnected |
+| NFR-GAME-4 | Pace | A Classic round with 4 players takes about a minute; opening the lobby to the first deal takes under 2 minutes | Stopwatch in a playtest with people |
+
 ## Overrides from the game rules
 
-None. Every requirement is the baseline target, filled in from `game.profile.json`.
+Rows marked † differ from the baseline.
+
+| ID | Change | Reason |
+| --- | --- | --- |
+| NFR-PERF-1 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
+| NFR-PERF-2 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
+| NFR-CAP-1 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
+| NFR-CAP-2 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
+| NFR-CAP-4 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
+| NFR-CAP-5 | Changed | GAME_RULES §3: the host picks the number of rounds, and Elimination has no round limit |
+| NFR-MCP-2 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
+| NFR-L10N-3 | Dropped | GAME_RULES §6: English only |
+| NFR-L10N-6 | Dropped | GAME_RULES §6: English only |
+| NFR-UX-3 | Changed | GAME_RULES §6: the owner's mockups have one theme |
+| NFR-GAME-1 | Added | GAME_RULES §4.3 and §7 |
+| NFR-GAME-2 | Added | GAME_RULES §4.2 and §5 |
+| NFR-GAME-3 | Added | GAME_RULES §4.2 |
+| NFR-GAME-4 | Added | GAME_RULES §3 |

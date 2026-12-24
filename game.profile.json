@@ -3,28 +3,119 @@
   "name": "Ruckus",
   "slug": "ruckus",
   "domain": "ruckus.aroncreates.com",
-  "inspiration": "",
+  "inspiration": "the hidden-card poker game in The Genius",
   "stage": 1,
-  "players": { "min": 2, "max": 16 },
-  "spectators": { "max": 8 },
-  "tv": { "enabled": true, "max": 4 },
-  "rounds": { "count": 24, "hardCap": 24 },
+  "players": {
+    "min": 2,
+    "max": 8
+  },
+  "spectators": {
+    "max": 8
+  },
+  "tv": {
+    "enabled": true,
+    "max": 1
+  },
+  "rounds": {
+    "count": 10,
+    "hardCap": 30
+  },
   "maxGameHours": 4,
   "lobbyIdleMinutes": 30,
-  "timing": "timed-rounds",
-  "latencyP95Ms": 250,
+  "timing": "turn-based",
+  "latencyP95Ms": 500,
   "settleBudgetMs": 100,
   "hiddenInformation": true,
   "seededRandomness": true,
-  "bots": true,
-  "languages": { "required": ["en", "hu"], "optional": ["ko"] },
-  "gameLanguageLock": true,
+  "bots": false,
+  "languages": {
+    "required": [
+      "en"
+    ],
+    "optional": []
+  },
+  "gameLanguageLock": false,
   "narration": true,
   "rulesVideo": true,
   "mcp": true,
   "offlineLan": true,
   "userReports": true,
-  "seasonal": { "enabled": false, "region": "HU", "timeZone": "Europe/Budapest" },
-  "nfrOverrides": {},
-  "nfrAdditions": []
+  "seasonal": {
+    "enabled": false,
+    "region": "HU",
+    "timeZone": "Europe/Budapest"
+  },
+  "nfrOverrides": {
+    "NFR-PERF-1": {
+      "check": "Timestamped log over a full-room game with scripted players",
+      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
+    },
+    "NFR-PERF-2": {
+      "requirement": "Action and round resolution (engine settle + broadcast)",
+      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
+    },
+    "NFR-CAP-1": {
+      "check": "Full-room game with scripted players plus spectator and TV tabs",
+      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
+    },
+    "NFR-CAP-2": {
+      "check": "Load script with scripted players opening 5 rooms",
+      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
+    },
+    "NFR-CAP-4": {
+      "check": "Durable Object storage size after a 30-round game with 8 scripted players",
+      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
+    },
+    "NFR-CAP-5": {
+      "target": "Fixed rounds ends after the host's 1 to 30 rounds (default 10); Elimination has no round limit; every game ends after 4 hours; idle lobbies close after 30 minutes",
+      "reason": "GAME_RULES §3: the host picks the number of rounds, and Elimination has no round limit"
+    },
+    "NFR-MCP-2": {
+      "check": "Scripted MCP clients play a full game in every seat",
+      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
+    },
+    "NFR-L10N-3": {
+      "drop": true,
+      "reason": "GAME_RULES §6: English only"
+    },
+    "NFR-L10N-6": {
+      "drop": true,
+      "reason": "GAME_RULES §6: English only"
+    },
+    "NFR-UX-3": {
+      "target": "`DESIGN.md` is the visual source of truth: tokens on `:root`, one dark purple theme on every device, yellow for the pot, the active turn and the main action",
+      "check": "Visual review against `docs/mockups/index.html`",
+      "reason": "GAME_RULES §6: the owner's mockups have one theme"
+    }
+  },
+  "nfrAdditions": [
+    {
+      "id": "NFR-GAME-1",
+      "requirement": "Chips balance",
+      "target": "The total number of chips never changes, except for comeback stacks; it balances in 1,000 simulated games per mode, including side pots and odd chips",
+      "check": "Seeded simulation in the engine tests",
+      "reason": "GAME_RULES §4.3 and §7"
+    },
+    {
+      "id": "NFR-GAME-2",
+      "requirement": "A folded 10 stays secret",
+      "target": "Before the reveal, nothing sent to the player who folded, the TV or spectators shows that the card was a 10 or that a penalty is due",
+      "check": "Leak test that folds a 10 and scans every frame and MCP response until the reveal",
+      "reason": "GAME_RULES §4.2 and §5"
+    },
+    {
+      "id": "NFR-GAME-3",
+      "requirement": "Turn timeout",
+      "target": "When the timer ends the server checks if it can and folds if it cannot, also for an offline phone",
+      "check": "Durable Object alarm test with the player disconnected",
+      "reason": "GAME_RULES §4.2"
+    },
+    {
+      "id": "NFR-GAME-4",
+      "requirement": "Pace",
+      "target": "A Classic round with 4 players takes about a minute; opening the lobby to the first deal takes under 2 minutes",
+      "check": "Stopwatch in a playtest with people",
+      "reason": "GAME_RULES §3"
+    }
+  ]
 }
