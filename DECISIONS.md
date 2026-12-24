@@ -14,6 +14,8 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 - Raise cap (owner's call, 2026-12-24): with Fixed amount the host picks 1 to 50 chips, default 5; the host can also remove the cap with No limit. This adds a ninth lobby setting to the PRD's eight.
 - First to act (owner's call, 2026-12-24): a random seat in round 1, then the next seat each round, so the first turn visibly travels round the table on the TV. Skipping players who are out is the agent's reading.
 - Raise size (owner's call, 2026-12-24): the raise cap limits each raise, not the total for the betting round; the smallest raise is 1 chip. Measuring a raise on top of the current top bet is the agent's reading.
+- Second betting round (owner's call, 2026-12-24): the same player starts as in the first; if they folded, the next seat still in. Also skipping an all-in starter is the agent's reading.
+- Long Elimination games (owner's call, 2026-12-24): not a problem, so no round limit and no rising ante. The template's 4-hour limit on every room stays as a technical safeguard (agent).
 
 ## Inherited from the template (2026-12-03)
 

@@ -24,10 +24,10 @@
 
 ## 3. Flow and timing
 
-- **Rounds:** set by the host, 1 to 30, default 10 (fixed rounds only). Elimination has no round limit; absolute cap TBD
+- **Rounds:** set by the host, 1 to 30, default 10 (fixed rounds only). Elimination has no round limit and the ante stays the same
 - **Timing model:** `turn-based` (one seat at a time)
 - **Round length / deadlines:** turn timer of 10 to 60 seconds, default 20
-- **Maximum game length:** TBD hours
+- **Maximum game length:** 4 hours, the template's technical limit; not a game rule
 - **Latency sensitivity:** low; turns take seconds. The server owns the timer.
 - **Pace goals:** a Classic round with 4 players takes about a minute; opening the lobby to the first deal takes under 2 minutes.
 
@@ -68,7 +68,7 @@ The fold-a-10 penalty is fixed at 10 chips and is not a setting.
 
 1. Ante, deal and first betting round run as in Classic.
 2. Two shared cards flip face up on the TV.
-3. A second betting round runs, unless fewer than two players can still bet.
+3. A second betting round runs, unless fewer than two players can still bet. The player who started the first betting round starts this one too. If they cannot act, the next seat that can starts.
 4. All cards flip. The best three-card hand wins: your card plus the two shared cards.
 
 Hands rank in this order:
@@ -141,9 +141,7 @@ Real money or anything that can be cashed out; computer-controlled players; remo
 
 ## 9. Open questions
 
-- Who acts first in the second betting round of Community cards?
 - May spectators and eliminated players see the cards before the reveal? They could tell a player.
 - A comeback stack of 0 is allowed. Does the busted player then sit out the rest of the game?
 - Final ranking when players finish level, and when several bust in the same round of Elimination.
-- Round or time limit for Elimination, and maximum game length.
 - Every TBD above.
