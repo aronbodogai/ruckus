@@ -3,7 +3,7 @@ import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'c
 import { describe, expect, it } from 'vitest';
 import worker from '../src/worker';
 import type { Env } from '../src/worker/env';
-import type { Ack, Admission, ServerMessage, Snapshot } from '../src/shared/protocol';
+import type { Ack, Admission, ScreenMessage, ServerMessage, Snapshot } from '../src/shared/protocol';
 import type { View } from '../src/shared/projection';
 import { replayMatch, type Match } from '../src/engine/game';
 import { defaultSettings, type Settings } from '../src/engine/settings';
@@ -208,6 +208,64 @@ describe('room runtime', () => {
     for (const peer of [...all, first, second]) peer.ws.close();
   });
 
+  it('fills the table with bots that move by themselves and can be removed', async () => {
+    const { room, host, all, watcher } = await seatTable(['Ada']);
+    for (let count = 0; count < 7; count++) expect(await host.send({ type: 'add_bot' })).toMatchObject({ type: 'ack' });
+    expect(await host.send({ type: 'add_bot' })).toMatchObject({ code: 'ROOM_FULL' });
+    expect(new Set(host.view().seats.map(seat => seat.name)).size).toBe(8);
+    for (const seat of host.view().seats.slice(3)) await host.send({ type: 'remove_seat', seatId: seat.id });
+    expect(host.view().seats.map(seat => seat.kind)).toEqual(['human', 'bot', 'bot']);
+    await host.send({ type: 'start' });
+    expect(await host.send({ type: 'add_bot' })).toMatchObject({ code: 'WRONG_PHASE' });
+    await timeout(room);
+    const bots = new Set(host.view().seats.filter(seat => seat.kind === 'bot').map(seat => seat.id));
+    let botMoves = 0;
+    while (host.view().match!.phase === 'betting') {
+      const { actor, turn } = host.view().match!;
+      if (!bots.has(actor!)) {
+        await host.send(host.view().options!.canCheck ? { type: 'check', turn } : { type: 'call', turn });
+        continue;
+      }
+      // The alarm is set for the bot, not for the end of the turn.
+      const due = await runInDurableObject(bindings.ROOMS.getByName(room), (_, state) => state.storage.getAlarm());
+      expect(due! - host.view().match!.deadline! + 20_000).toBeLessThanOrEqual(3000);
+      await editMatch(room, match => { match.deadline = Date.now() + 15_000; });
+      await runDurableObjectAlarm(bindings.ROOMS.getByName(room));
+      await pause();
+      expect(host.view().match!.turn === turn && host.view().match!.phase === 'betting').toBe(false);
+      expect(host.view().match!.players.find(player => player.id === actor)!.last?.timedOut).toBe(false);
+      botMoves++;
+    }
+    expect(botMoves).toBeGreaterThanOrEqual(2);
+    for (const peer of [...all, watcher]) peer.ws.close();
+  });
+
+  it('connects a waiting TV when the host scans it', async () => {
+    const { host, all, watcher } = await seatTable(['Ada']);
+    expect((await request('/api/screen')).status).toBe(426);
+    const response = await request('/api/screen', undefined, { Upgrade: 'websocket', 'CF-Connecting-IP': crypto.randomUUID() });
+    const socket = response.webSocket!;
+    const heard: ScreenMessage[] = [];
+    socket.addEventListener('message', event => heard.push(JSON.parse(String(event.data)) as ScreenMessage));
+    socket.accept();
+    await pause();
+    const screen = heard[0]!.type === 'screen' ? heard[0]!.id : '';
+    expect(screen).toMatch(/^[0-9a-f]{32}$/);
+    expect(await watcher.send({ type: 'link_tv', screen })).toMatchObject({ code: 'UNAUTHORIZED' });
+    expect(await host.send({ type: 'link_tv', screen: '0'.repeat(32) })).toMatchObject({ code: 'PAIR_EXPIRED' });
+    const ack = await host.send({ type: 'link_tv', screen });
+    expect(ack).toMatchObject({ type: 'ack' });
+    await pause();
+    const paired = heard[1]!;
+    if (paired.type !== 'paired') throw new Error('The TV was not connected');
+    // Only the TV gets its credential, not the phone that scanned it.
+    expect(JSON.stringify(ack)).not.toContain(paired.admission.token);
+    const tv = await connect(paired.admission);
+    expect(tv.view()).toMatchObject({ role: 'tv', host: false, seatId: null });
+    expect(await host.send({ type: 'link_tv', screen })).toMatchObject({ code: 'PAIR_EXPIRED' });
+    for (const peer of [...all, watcher, tv]) peer.ws.close();
+  });
+
   it('validates input and limits socket messages', async () => {
     expect(await (await request('/api/join', { room: [], name: false })).json()).toMatchObject({ code: 'BAD_INPUT' });
     const peer = await connect(await post('/api/rooms', {}, crypto.randomUUID()));
@@ -264,6 +322,8 @@ describe('agent tools', () => {
         "fold room token turn",
         "start_game room token",
         "remove_seat room token seatId",
+        "add_bot room token",
+        "connect_tv room token screen",
         "create_tv_code room token",
         "export_game room token",
         "rematch room token",

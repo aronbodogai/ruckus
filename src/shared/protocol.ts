@@ -7,6 +7,8 @@ export const displayName = z.string().trim().min(1).max(16).regex(/^[^\p{Cc}\p{C
 export const roomCode = z.string().trim().toUpperCase().regex(/^[A-HJ-NP-Z2-9]{5}$/);
 export const token = z.string().regex(/^[0-9a-f]{32}$/);
 export const pairCode = z.string().trim().regex(/^[0-9]{6}$/);
+/** Names the TV that shows it as a QR code. The server makes a new one for every connection. */
+export const screenId = z.string().regex(/^[0-9a-f]{32}$/);
 export const seq = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 export const revision = z.number().int().nonnegative();
 const turn = z.number().int().positive();
@@ -31,7 +33,9 @@ export const actions = {
   start: z.object({}).strict(),
   settings: z.object({ settings: fullSettings, allowAgents: z.boolean() }).strict(),
   remove_seat: z.object({ seatId: z.uuid() }).strict(),
+  add_bot: z.object({}).strict(),
   pair_tv: z.object({}).strict(),
+  link_tv: z.object({ screen: screenId }).strict(),
   rematch: z.object({}).strict(),
   export_game: z.object({}).strict(),
 };
@@ -43,7 +47,9 @@ export const action = z.discriminatedUnion('type', [
   actions.start.extend({ type: z.literal('start'), seq }),
   actions.settings.extend({ type: z.literal('settings'), seq }),
   actions.remove_seat.extend({ type: z.literal('remove_seat'), seq }),
+  actions.add_bot.extend({ type: z.literal('add_bot'), seq }),
   actions.pair_tv.extend({ type: z.literal('pair_tv'), seq }),
+  actions.link_tv.extend({ type: z.literal('link_tv'), seq }),
   actions.rematch.extend({ type: z.literal('rematch'), seq }),
   actions.export_game.extend({ type: z.literal('export_game'), seq }),
 ]);
@@ -59,4 +65,6 @@ export type Failure = { type: 'error'; code: ErrorCode; seq?: number; params?: R
 export type Ack = { type: 'ack'; seq: number; view: View; serverTime: number;
   pair?: { code: string; expires: number }; replay?: Replay };
 export type Snapshot = { type: 'view'; view: View; serverTime: number };
+/** What a TV hears while it waits for a phone to scan it. */
+export type ScreenMessage = { type: 'screen'; id: string } | { type: 'paired'; admission: Admission };
 export type ServerMessage = Failure | Ack | Snapshot;

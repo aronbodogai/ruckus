@@ -66,6 +66,7 @@ export function Lobby({ view, command, disabled }: { view: View; command: Comman
         {view.host && seat.id !== view.seatId && <button type="button" className="step" aria-label={text('removeSeat', { name: seat.name })} disabled={disabled}
           onClick={() => void command({ type: 'remove_seat', seatId: seat.id })}>×</button>}
       </li>)}</ul>
+      {view.host && <button type="button" className="plain add-bot" disabled={disabled || view.seats.length >= maxSeats} onClick={() => void command({ type: 'add_bot' })}>{ui.addBot}</button>}
     </section>
     {view.host ? <>
       <SettingsPanel view={view} command={command} disabled={disabled} />
@@ -74,7 +75,7 @@ export function Lobby({ view, command, disabled }: { view: View; command: Comman
     </> : <p className="note">{ui.waitHost}</p>}
     {invite && <Invite room={view.code} close={() => setInvite(false)} />}
     {pair && <Dialog title={ui.connectTv} close={() => setPair(undefined)}>
-      <p>{text('tvHelp', { link: location.host + '/tv' })}</p><p className="pair-code">{pair.code}</p>
+      <p>{text('tvScan', { link: location.host + '/tv' })}</p><p>{ui.tvHelp}</p><p className="pair-code">{pair.code}</p>
       <div className="buttons"><button type="button" className="main" onClick={() => setPair(undefined)}>{ui.close}</button></div>
     </Dialog>}
   </section>;

@@ -109,6 +109,8 @@ export async function handleMcp(request: Request, env: Env, actor: string) {
   register('fold', 'On your turn: give up this round. If your hidden card was a 10, you pay a penalty at the reveal.' + turnHint, actions.fold, data => ({ type: 'fold', ...data, seq: seq() }));
   register('start_game', 'Host only. Lock the seats and settings and deal round 1. Needs at least 2 players.', actions.start, () => ({ type: 'start', seq: seq() }));
   register('remove_seat', 'Host only, in the lobby. Remove a player.', actions.remove_seat, data => ({ type: 'remove_seat', ...data, seq: seq() }));
+  register('add_bot', 'Host only, in the lobby. Add a computer player. Take it out again with remove_seat.', actions.add_bot, () => ({ type: 'add_bot', seq: seq() }));
+  register('connect_tv', 'Host only. Connect the TV that shows a QR code. Pass the 32 characters after /connect/ in its link as screen.', actions.link_tv, data => ({ type: 'link_tv', ...data, seq: seq() }));
   register('create_tv_code', 'Host only. Issue a five-minute, single-use code for the TV.', actions.pair_tv, () => ({ type: 'pair_tv', seq: seq() }));
   register('export_game', 'Host only. Export the finished game as a replay with its seed and every move.', actions.export_game, () => ({ type: 'export_game', seq: seq() }));
   register('rematch', 'Host only. After the final ranking, take the same seats and settings back to the lobby. Export first to keep the replay.', actions.rematch, () => ({ type: 'rematch', seq: seq() }));

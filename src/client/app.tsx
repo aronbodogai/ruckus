@@ -4,7 +4,7 @@ import type { ErrorCode, Role } from '../shared/protocol';
 import { version } from '../../package.json';
 import { Guide } from './guide';
 import { Home, PairTv } from './home';
-import { clearSession, loadSession, RoomError, useRoomSocket, type Session } from './link';
+import { clearSession, forgetScreen, keepScreen, lastRoom, loadSession, roomHref, RoomError, scannedScreen, useRoomSocket, type Session } from './link';
 import { Lobby } from './lobby';
 import { Phone, type Command } from './phone';
 import { Tv, TvLobby } from './tv';
@@ -19,11 +19,14 @@ const tv = url.pathname === '/tv';
 const path = /^\/room\/([A-Z0-9]{5})$/.exec(url.pathname)?.[1];
 const code = path ?? url.searchParams.get('room')?.toUpperCase() ?? '';
 const role: Role = tv ? 'tv' : 'player';
+/** Set when a phone has scanned the QR code of a TV. */
+const scanned = /^\/connect\/([0-9a-f]{32})$/.exec(url.pathname)?.[1];
 const session = (tv || path) && code ? loadSession(code, role) : null;
 
 function RoomScreen({ session, howTo }: { session: Session; howTo: (required: boolean) => void }) {
   const { snapshot, connection, error: serverError, send } = useRoomSocket(session);
   const [error, setError] = useState<ErrorCode | null>(null);
+  const [notice, setNotice] = useState('');
   const view = snapshot?.view;
   const seated = view?.role === 'player';
   const reveal = view?.match?.phase === 'reveal';
@@ -37,6 +40,16 @@ function RoomScreen({ session, howTo }: { session: Session; howTo: (required: bo
       return undefined;
     }
   };
+  useEffect(() => {
+    const screen = tv ? null : scannedScreen();
+    if (!screen) return;
+    // The last room is gone, so start over and connect the TV to the next one.
+    if (connection === 'closed') return leave();
+    if (connection !== 'connected' || !view) return;
+    forgetScreen();
+    if (!view.host) return setNotice(ui.tvHostOnly);
+    void command({ type: 'link_tv', screen }).then(ack => { if (ack) setNotice(ui.tvConnected); });
+  }, [connection]);
   function leave() {
     clearSession(session);
     location.assign(tv ? '/tv' : '/');
@@ -54,6 +67,7 @@ function RoomScreen({ session, howTo }: { session: Session; howTo: (required: bo
       <button type="button" onClick={() => howTo(false)}>{ui.howTo}</button>
       {(!view?.match || view.match.phase === 'finished' || connection === 'closed' || !seated) && <button type="button" onClick={leave}>{ui.leave}</button>}</nav>
     {state}
+    {notice && <p className="notice" role="status">{notice}</p>}
     {shown && <p className="error" role="alert">{errors[shown]}</p>}
     {view && (view.match ? <Phone view={view} offset={snapshot.offset} command={command} disabled={disabled} /> : <Lobby view={view} command={command} disabled={disabled} />)}
   </main>;
@@ -82,4 +96,10 @@ function App() {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+if (scanned) {
+  keepScreen(scanned);
+  const last = lastRoom();
+  location.replace(last ? roomHref(last, 'player') : '/');
+} else {
+  createRoot(document.getElementById('root')!).render(<App />);
+}

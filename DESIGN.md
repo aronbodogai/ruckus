@@ -37,11 +37,11 @@ Radii: 10 px controls, 16 px panels, 24 px full sections. Spacing on a 4 px grid
 ## Screens
 
 - **Home:** premise, limits, create or join.
-- **Lobby:** room code centred; host reveals invite link + QR, pairs a TV, changes the settings, starts.
+- **Lobby:** room code centred; host reveals invite link + QR, pairs a TV, adds bots, changes the settings, starts.
 - **How to Play:** open on entering the room and keep reachable in the lobby and during play. Show written rules and, when enabled, captioned scenes that animate a worked round. See `NARRATION.md` for the scene plan and audio.
 - **Phone, your turn:** everyone else's cards, own card as a dashed question mark, pot, own chips, amount to call, raise stepper up to the cap, fold, and check or call.
 - **Phone, waiting:** the same cards, disabled buttons, whose turn it is, and the reminder to tilt the phone away. Community cards mode adds the two shared cards.
 - **TV, betting:** pot, whose turn, timer, and every seat in table order with a face-down card, chips and last action. Community cards mode adds the shared cards.
 - **TV, reveal:** all cards flip at once; winner, folded cards and any fold-a-10 penalty are called out.
 - **Results:** ranking, tie-breaks explained, export for the host.
-- **TV (`/tv`):** pairing form, then the public board.
+- **TV (`/tv`):** a large QR code that the host's phone scans, with the code form beside it, then the public board.

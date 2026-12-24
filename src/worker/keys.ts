@@ -1,7 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
+import type { Admission, ScreenMessage } from '../shared/protocol';
 
 type Pairing = { room: string; expires: number };
 
+/** Rate limits, open rooms, TV codes and waiting TVs, one object for each address, code or TV. */
 export class GameKeys extends DurableObject {
   private initialize() {
     this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS attempts (kind TEXT, at INTEGER)');
@@ -9,10 +11,10 @@ export class GameKeys extends DurableObject {
     this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS pairing (room TEXT, expires INTEGER)');
   }
 
-  async allow(kind: 'create' | 'join' | 'tool', now: number, amount = 1): Promise<boolean> {
+  async allow(kind: 'create' | 'join' | 'screen' | 'tool', now: number, amount = 1): Promise<boolean> {
     this.initialize();
     const sql = this.ctx.storage.sql;
-    const window = kind === 'create' ? 3_600_000 : kind === 'join' ? 60_000 : 1000;
+    const window = kind === 'create' ? 3_600_000 : kind === 'tool' ? 1000 : 60_000;
     const limit = kind === 'tool' ? 20 : 10;
     sql.exec('DELETE FROM attempts WHERE kind = ? AND at <= ?', kind, now - window);
     const count = sql.exec<{ count: number }>('SELECT count(*) AS count FROM attempts WHERE kind = ?', kind).one().count;
@@ -59,6 +61,29 @@ export class GameKeys extends DurableObject {
     sql.exec('DELETE FROM pairing');
     return pair && pair.expires > now ? pair.room : null;
   }
+
+  /** A TV that shows a QR code and waits here until a host scans it. */
+  fetch(request: Request) {
+    const pair = new WebSocketPair();
+    this.ctx.acceptWebSocket(pair[1]);
+    pair[1].send(JSON.stringify({ type: 'screen', id: new URL(request.url).pathname.slice(1) } satisfies ScreenMessage));
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+
+  isWaiting() {
+    return this.ctx.getWebSockets().some(socket => socket.readyState === WebSocket.OPEN);
+  }
+
+  welcome(admission: Admission) {
+    for (const socket of this.ctx.getWebSockets()) {
+      if (socket.readyState !== WebSocket.OPEN) continue;
+      socket.send(JSON.stringify({ type: 'paired', admission } satisfies ScreenMessage));
+      socket.close(1000);
+    }
+  }
+
+  webSocketMessage(socket: WebSocket) { socket.close(1008); }
+  webSocketClose(socket: WebSocket) { socket.close(); }
 
   async alarm() {
     await this.ctx.storage.deleteAll();

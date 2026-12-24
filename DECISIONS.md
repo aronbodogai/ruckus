@@ -35,11 +35,20 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 
 ### Requirements tuned to the rules (2026-12-24, by the agent; approved by the owner the same day)
 
-- NFR-PERF-1, NFR-PERF-2, NFR-CAP-1, NFR-CAP-2, NFR-CAP-4, NFR-MCP-2: tests use scripted players, because the game has no bots (§2). Latency target relaxed to 500 ms through the profile, because turns take seconds (§3).
+- Latency target relaxed to 500 ms through the profile, because turns take seconds (§3).
 - NFR-CAP-5: the host picks 1 to 30 rounds and Elimination has no round limit; the 4-hour limit stays (§3).
 - NFR-L10N-3 and NFR-L10N-6 dropped, and the language lock switched off: English only (§6).
 - NFR-UX-3: one dark purple theme instead of dark and light, as in the mockups (§6). The smoke test's "check both themes" step does not apply.
 - NFR-GAME-1 to 4 added: chips balance, a folded 10 stays secret, turn timeout, pace (§3, §4, §5, §7).
+
+## Bots and TV pairing
+
+- The host can add bots (owner's call, 2026-12-24). This replaces the PRD's "no computer-controlled players" in §2 and §8. The overrides that existed only because there were no bots are gone.
+- Bots (agent): one level. A bot gets the same view as a person in its seat, estimates its chance from the cards it cannot see, sometimes bluffs, raises once per betting round but not by a few chips into a big pot, and answers after 1 to 3 seconds. Its moves are in the replay. "Allow AI agents" does not affect bots.
+- In Elimination, bots raise and call more with every round up to round 12, and can then answer a raise with another (agent). Without this, games between bots ran for up to 787 rounds. Now with the default raise cap, half of them end within about 18 rounds; with a small fixed raise cap and eight players they still take much longer, because each raise is small.
+- The TV shows a QR code and connects when the host scans it with the phone's own camera (owner's call, 2026-12-24). If the phone has no room yet, it offers to create one, and the TV joins it. The six-digit code stays for phones whose camera opens another browser (agent).
+- Joining a TV by scanning alone is a requirement for every game with a TV: NFR-UX-13 in the template's baseline, copied here (owner's call, 2026-12-24).
+- The QR code holds a random 128-bit name that the server makes for each waiting TV. The TV gets its credential over its own open connection, so the credential is never in the QR code (agent).
 
 ## Repository
 

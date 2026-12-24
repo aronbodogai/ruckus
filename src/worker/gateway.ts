@@ -1,4 +1,4 @@
-import { codeForRoom, failure, hash, lobbyIdleMs } from './security';
+import { codeForRoom, failure, hash, issueToken, lobbyIdleMs } from './security';
 import type { Admission, Failure } from '../shared/protocol';
 import type { Env } from './env';
 
@@ -35,6 +35,13 @@ export async function enterRoom(env: Env, actor: string, role: 'player' | 'spect
   const limiter = env.KEYS.getByName('actor:' + await hash(actor));
   if (!await limiter.allow('join', Date.now())) return failure('RATE_LIMIT');
   return env.ROOMS.getByName(room).admit(role, kind, name);
+}
+
+/** Lets a TV wait for a phone that scans its QR code. Every connection gets a new, unguessable name. */
+export async function waitAsScreen(env: Env, actor: string): Promise<Response> {
+  if (!await env.KEYS.getByName('actor:' + await hash(actor)).allow('screen', Date.now())) return Response.json(failure('RATE_LIMIT'), { status: 429 });
+  const id = issueToken();
+  return env.KEYS.getByName('screen:' + id).fetch('https://screen.internal/' + id, { headers: { Upgrade: 'websocket' } });
 }
 
 export async function pairRoom(env: Env, actor: string, code: string): Promise<Result> {

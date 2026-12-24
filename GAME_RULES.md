@@ -18,8 +18,8 @@
 
 - **Players:** min 2, max 8, all in one room
 - **Spectators:** eliminated players watch from their seats. Up to 8 others may watch, with the same view as the TV
-- **TV board:** yes; one TV per room
-- **Bots:** no computer-controlled players
+- **TV board:** yes; one TV per room. The TV shows a QR code, and it connects by itself when the host scans it with the phone's camera (owner, 2026-12-24)
+- **Bots:** the host can add and remove bots in the lobby. A bot takes a seat like a player, is named as a bot, and decides only from what a person in that seat would see (owner, 2026-12-24)
 - **AI agents (MCP):** allowed in real games, labelled as agents; the host can switch them off
 
 ## 3. Flow and timing
@@ -137,7 +137,7 @@ A neighbour who glances at your phone can see their own card. The deal screen re
 
 ## 8. Out of scope
 
-Real money or anything that can be cashed out; computer-controlled players; remote play with built-in video or voice; accounts, lifetime stats and leaderboards.
+Real money or anything that can be cashed out; remote play with built-in video or voice; accounts, lifetime stats and leaderboards.
 
 ## 9. Open questions
 

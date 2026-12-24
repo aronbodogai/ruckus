@@ -14,8 +14,9 @@ npm run dev -- --host
 
 1. Open the **Network** address that the command prints on your phone, not `localhost`, so that the invitation link works for the others. The computer and the phones must be on the same Wi-Fi.
 2. Choose **Create a room**, then **Invite** to show the QR code.
-3. For a TV, open the same address with `/tv` at the end on it, tap **Connect a TV** on the host's phone and enter the code.
-4. Pick the settings and start.
+3. For a TV, open the same address with `/tv` at the end on it and scan the QR code it shows with the camera of the host's phone. It connects by itself. Without a camera, tap **Connect a TV** on the host's phone and enter the code on the TV.
+4. Too few people? Tap **Add a bot** in the lobby.
+5. Pick the settings and start.
 
 The game works without internet once it is installed. For development on one computer, `npm run dev` serves it at http://localhost:5173.
 

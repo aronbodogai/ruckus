@@ -1,5 +1,5 @@
 import { createInput, joinInput, pairInput, roomCode, watchInput, type Admission, type Failure } from '../shared/protocol';
-import { createRoom, enterRoom, pairRoom, requestActor } from './gateway';
+import { createRoom, enterRoom, pairRoom, requestActor, waitAsScreen } from './gateway';
 import { failure, readInput } from './security';
 import { handleMcp } from './mcp';
 import type { Env } from './env';
@@ -39,6 +39,9 @@ async function route(request: Request, env: Env): Promise<Response> {
     const room = roomCode.safeParse(socketPath[1]);
     return room.success ? env.ROOMS.getByName(room.data).fetch(request) : reply(failure('BAD_INPUT'));
   }
+  if (pathname === '/api/screen') {
+    return request.headers.get('Upgrade')?.toLowerCase() === 'websocket' ? waitAsScreen(env, actor) : new Response(null, { status: 426 });
+  }
   if (request.method !== 'POST') return new Response(null, { status: 404 });
   const data = await readInput(request);
   switch (pathname) {
@@ -68,7 +71,7 @@ export default {
     try {
       return await route(request, env);
     } catch (error) {
-      console.error(JSON.stringify({ event: 'request_error', kind: error instanceof Error ? error.name : 'unknown' }));
+      console.error(JSON.stringify({ event: 'request_error', message: error instanceof Error ? error.message.slice(0, 200) : 'unknown' }));
       return reply(failure('INTERNAL'));
     }
   },
