@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { limits, maxSeats, minSeats, type NumberSetting, type Settings } from '../engine/settings';
 import type { View } from '../shared/projection';
 import type { Ack } from '../shared/protocol';
+import { Camera, hasCamera } from './camera';
 import { Dialog } from './dialog';
 import { Invite } from './invite';
 import type { Command } from './phone';
@@ -46,9 +47,11 @@ function SettingsPanel({ view, command, disabled }: { view: View; command: Comma
   </section>;
 }
 
-export function Lobby({ view, command, disabled }: { view: View; command: Command; disabled: boolean }) {
+export function Lobby({ view, command, disabled, say }: { view: View; command: Command; disabled: boolean; say: (notice: string) => void }) {
   const [invite, setInvite] = useState(false);
   const [pair, setPair] = useState<Ack['pair']>();
+  const [camera, setCamera] = useState(false);
+  const closePair = () => { setPair(undefined); setCamera(false); };
   const me = view.seats.find(seat => seat.id === view.seatId);
   const ready = view.seats.length >= minSeats;
   return <section className="lobby">
@@ -74,9 +77,16 @@ export function Lobby({ view, command, disabled }: { view: View; command: Comman
         <button type="button" className="main big" disabled={disabled || !ready} onClick={() => void command({ type: 'start' })}>{text('start', { count: view.seats.length })}</button></div>
     </> : <p className="note">{ui.waitHost}</p>}
     {invite && <Invite room={view.code} close={() => setInvite(false)} />}
-    {pair && <Dialog title={ui.connectTv} close={() => setPair(undefined)}>
-      <p>{text('tvScan', { link: location.host + '/tv' })}</p><p>{ui.tvHelp}</p><p className="pair-code">{pair.code}</p>
-      <div className="buttons"><button type="button" className="main" onClick={() => setPair(undefined)}>{ui.close}</button></div>
+    {pair && <Dialog title={ui.connectTv} close={closePair}>
+      {camera ? <Camera found={screen => {
+        closePair();
+        void command({ type: 'link_tv', screen }).then(ack => { if (ack) say(ui.tvConnected); });
+      }} /> : <>
+        <p>{text('tvScan', { link: location.host + '/tv' })}</p>
+        {hasCamera() && <button type="button" className="main big" onClick={() => setCamera(true)}>{ui.openCamera}</button>}
+        <p>{ui.tvHelp}</p><p className="pair-code">{pair.code}</p>
+      </>}
+      <div className="buttons"><button type="button" className="plain" onClick={closePair}>{ui.close}</button></div>
     </Dialog>}
   </section>;
 }

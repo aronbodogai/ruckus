@@ -111,8 +111,11 @@ function Stage({ scene, at }: { scene: Scene; at: number }) {
       return <Row shown={[['Ada', 4], ['Ben', 9], ['Cleo', 6], [you, 7]].map(([name, card]) => ({ name: name as string, card: early ? null : card as number,
         look: early ? 'back' as const : late && card === 9 ? 'winner' as const : 'face' as const, chips: late && card === 9 ? 20 : 6, note: late && card === 9 ? ui.st_winner : undefined }))} />;
     case 's5':
-      return <><div className="stage-shared"><span>{guide.shared}</span><Card card={early ? null : 6} look={early ? 'back' : 'face'} label="" /><Card card={early ? null : 7} look={early ? 'back' : 'face'} label="" /></div>
-        <Row shown={[{ name: 'Ada', card: 10, note: late ? '10-7-6' : undefined }, { name: 'Ben', card: 7, note: late ? '7-7-6' : undefined }, { name: 'Cleo', card: 8, look: late ? 'winner' : 'face', note: late ? '6-7-8' : undefined }]} /></>;
+      return <><div className="stage-shared"><span>{guide.shared}</span><div>{[53, 62, 71, 90, 133].map((card, place) => {
+        const open = at * 7 > place + 1;
+        return <Card key={card} card={open ? card : null} look={open ? 'face' : 'back'} label="" />;
+      })}</div></div>
+        <Row shown={[{ name: 'Ada', card: 141, note: late ? guide.highCard : undefined }, { name: 'Ben', card: 132, note: late ? guide.pair : undefined }, { name: 'Cleo', card: 80, look: late ? 'winner' : 'face', note: late ? guide.straight : undefined }]} /></>;
     case 's6':
       return <div className="stage-ranks">{([['Cleo', 34], [you, 21], ['Ada', 5]] as const).map(([name, chips], place) => <div key={name} className={late && place === 0 ? 'on' : ''}>
         <b>{place + 1}</b><strong>{name}</strong><Stack count={Math.max(1, Math.round(10 + (chips - 10) * at))} unit={1} /></div>)}</div>;

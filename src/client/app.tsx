@@ -6,6 +6,7 @@ import { Guide } from './guide';
 import { Home, PairTv } from './home';
 import { clearSession, forgetScreen, keepScreen, lastRoom, loadSession, roomHref, RoomError, scannedScreen, useRoomSocket, type Session } from './link';
 import { Lobby } from './lobby';
+import { useMoment } from './motion';
 import { Phone, type Command } from './phone';
 import { Tv, TvLobby } from './tv';
 import { catalog, text } from './text';
@@ -27,7 +28,7 @@ function RoomScreen({ session, howTo }: { session: Session; howTo: (required: bo
   const { snapshot, connection, error: serverError, send } = useRoomSocket(session);
   const [error, setError] = useState<ErrorCode | null>(null);
   const [notice, setNotice] = useState('');
-  const view = snapshot?.view;
+  const view = useMoment(snapshot?.view);
   const seated = view?.role === 'player';
   const reveal = view?.match?.phase === 'reveal';
   useEffect(() => { if (seated && localStorage.getItem('ruckus:rules') !== '1') howTo(true); }, [seated]);
@@ -59,7 +60,7 @@ function RoomScreen({ session, howTo }: { session: Session; howTo: (required: bo
   const state = connection !== 'connected' && <p className="connection" role="status">{ui[connection]}</p>;
   if (tv) {
     return <>{state}{connection === 'closed' && <button type="button" className="tv-leave" onClick={leave}>{ui.pairTitle}</button>}
-      {view && (view.match ? <Tv view={view} offset={snapshot.offset} /> : <TvLobby view={view} />)}</>;
+      {view && (view.match ? <Tv view={view} offset={snapshot!.offset} /> : <TvLobby view={view} />)}</>;
   }
   const disabled = connection !== 'connected';
   return <main className="room">
@@ -69,7 +70,7 @@ function RoomScreen({ session, howTo }: { session: Session; howTo: (required: bo
     {state}
     {notice && <p className="notice" role="status">{notice}</p>}
     {shown && <p className="error" role="alert">{errors[shown]}</p>}
-    {view && (view.match ? <Phone view={view} offset={snapshot.offset} command={command} disabled={disabled} /> : <Lobby view={view} command={command} disabled={disabled} />)}
+    {view && (view.match ? <Phone view={view} offset={snapshot!.offset} command={command} disabled={disabled} /> : <Lobby view={view} command={command} disabled={disabled} say={setNotice} />)}
   </main>;
 }
 

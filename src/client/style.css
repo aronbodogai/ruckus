@@ -61,6 +61,10 @@ input[type=range] { width: 100%; height: 44px; margin: 0; }
 .card.own { background: none; border: 3px dashed var(--accent); color: var(--accent); }
 .card.winner { background: var(--ink); color: var(--accent); }
 .card.folded { background: none; border: 3px dashed currentColor; color: inherit; }
+/* French cards: rank above suit. */
+.card.french { grid-auto-flow: row; align-content: center; gap: calc(var(--card) * .04); font-size: calc(var(--card) * .68); }
+.card.french svg { width: calc(var(--card) * .42); height: calc(var(--card) * .42); fill: currentColor; }
+.card.french.red.face { color: #b8143a; }
 .card.empty { background: none; border: 2px solid var(--raised); }
 .stack { display: block; height: var(--stack, 36px); max-width: 100%; }
 .stack rect { fill: var(--text); stroke: var(--ink); stroke-width: 2; }
@@ -68,6 +72,16 @@ input[type=range] { width: 100%; height: 44px; margin: 0; }
 .pot-stack rect { fill: var(--accent); }
 .pot-stack path { stroke: var(--ink); }
 @keyframes flip { from { transform: rotateY(80deg); opacity: .4; } }
+
+/* Moves drawn over the table */
+.moves { position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.moves > * { position: absolute; top: 0; left: 0; }
+.moves .card { animation: none; }
+.move-label { padding: .25em .7em; border-radius: 99px; background: var(--face); color: var(--ink); font-size: var(--label, 1.15rem); white-space: nowrap; }
+.move-label.raise, .move-label.call { background: var(--accent); }
+.move-label.fold { background: #35162a; color: #ffd3c8; box-shadow: inset 0 0 0 2px var(--fold-line); }
+.chip { width: var(--chip, 20px); height: calc(var(--chip, 20px) * .42); border: 2px solid var(--ink); border-radius: calc(var(--chip, 20px) * .15); background: var(--accent); }
+.camera { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: var(--ink); }
 
 /* Home */
 .home { width: min(100%, 980px); min-height: calc(100dvh - 48px); margin: auto; padding: 28px 20px; display: grid; gap: 32px; align-content: center; }
@@ -125,6 +139,16 @@ footer a { display: inline-block; padding: 12px 0; }
 .seats .card { --card: min(29vw, 108px, 12dvh); --stack: 30px; width: 100%; max-width: 116px; height: calc(var(--card) * 1.12); margin-bottom: 4px; }
 .seats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
 .seats.four .card { --card: min(19vw, 80px, 10dvh); }
+.seats .french { font-size: calc(var(--card) * .56); gap: 0; }
+.seats .french svg { width: calc(var(--card) * .34); height: calc(var(--card) * .34); }
+/* Five shared cards and eight players on a small phone: lower cards, with the suit beside the rank. */
+.poker .shared { padding: 6px; }
+.poker .shared .card { --card: min(48px, 6dvh); }
+.poker .seats.four .card { height: calc(var(--card) * .74); }
+.poker .seats.four .french { grid-auto-flow: column; justify-content: center; gap: calc(var(--card) * .08); }
+.poker .seats.four { row-gap: 4px; }
+.poker .seats.four .holding { height: 24px; --stack: 22px; }
+.poker .seats.four .own { font-size: calc(var(--card) * .6); }
 .seats.four small { min-height: 2.3em; font-size: .86rem; line-height: 1.15; }
 .seats li > strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seats small { color: var(--soft); }
@@ -132,10 +156,9 @@ footer a { display: inline-block; padding: 12px 0; }
 .seats .active strong, .seats .mine strong { color: var(--accent); }
 .holding { height: 32px; display: flex; align-items: flex-end; justify-content: center; gap: 6px; --stack: 30px; }
 .holding .stack { flex: none; max-width: calc(100% - 28px); }
-.shared { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 16px; background: var(--raised); font-weight: 700; line-height: 1.25; }
-.shared > div { display: flex; gap: 8px; }
-.shared .card { --card: min(56px, 7.4dvh); }
-.shared .card.face { background: var(--accent); }
+.shared { padding: 8px 10px; display: flex; justify-content: center; border-radius: 16px; background: var(--raised); }
+.shared > div { display: flex; gap: 6px; }
+.shared .card { --card: min(54px, 7dvh); }
 .facts { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; }
 .dock { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 6px 0 2px; background: var(--canvas); }
 .controls { display: grid; gap: 8px; }
@@ -183,8 +206,9 @@ dialog article > .buttons:last-child { position: sticky; bottom: 0; padding-bloc
 .stage-row > div { width: min(74px, 15.5vw); display: grid; justify-items: center; align-content: end; line-height: 1.25; --stack: 30px; gap: 3px; }
 .stage-row small { white-space: nowrap; color: var(--soft); }
 .stage-row .card { --card: min(66px, 15vw); }
-.stage-shared { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.stage-shared .card { --card: 48px; background: var(--accent); }
+.stage-shared { display: grid; justify-items: center; gap: 6px; }
+.stage-shared > div { display: flex; gap: 6px; }
+.stage-shared .card { --card: 44px; }
 .stage .card.winner { background: var(--accent); color: var(--ink); }
 .stage-moves { display: flex; gap: 6px; justify-content: center; }
 .stage-moves span { padding: 6px 10px; border: 2px solid var(--outline); border-radius: 10px; font-weight: 700; }
@@ -207,3 +231,5 @@ progress::-moz-progress-bar { background: var(--accent); }
 .dots [aria-current] i { background: var(--accent); border-color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.ready { min-height: 56px; background: var(--ink); color: var(--accent); font-size: 1.2rem; }
+.ready:disabled { background: none; border: 2px solid var(--ink); color: var(--ink); opacity: 1; }

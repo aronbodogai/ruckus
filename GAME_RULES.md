@@ -18,7 +18,7 @@
 
 - **Players:** min 2, max 8, all in one room
 - **Spectators:** eliminated players watch from their seats. Up to 8 others may watch, with the same view as the TV
-- **TV board:** yes; one TV per room. The TV shows a QR code, and it connects by itself when the host scans it with the phone's camera (owner, 2026-12-24)
+- **TV board:** yes; one TV per room. The TV shows a QR code, and it connects by itself when the host scans it, with the phone's own camera or with the camera button in the lobby (owner, 2026-12-24)
 - **Bots:** the host can add and remove bots in the lobby. A bot takes a seat like a player, is named as a bot, and decides only from what a person in that seat would see (owner, 2026-12-24)
 - **AI agents (MCP):** allowed in real games, labelled as agents; the host can switch them off
 
@@ -28,6 +28,7 @@
 - **Timing model:** `turn-based` (one seat at a time)
 - **Round length / deadlines:** turn timer of 10 to 60 seconds, default 20
 - **Maximum game length:** 4 hours, the template's technical limit; not a game rule
+- **Reveal:** shown for 10 seconds. It ends at once when every person and agent who played the round has tapped Ready; bots never hold it up (owner, 2026-12-24)
 - **Latency sensitivity:** low; turns take seconds. The server owns the timer.
 - **Pace goals:** a Classic round with 4 players takes about a minute; opening the lobby to the first deal takes under 2 minutes.
 
@@ -35,7 +36,7 @@
 
 ### 4.1 Setup
 
-The deck has 20 cards: two each of 1 to 10. It is reshuffled every round.
+Classic uses a deck of 20 cards: two each of 1 to 10. Community cards uses a standard French deck of 52: clubs, diamonds, hearts and spades, each from 2 to 10, then jack, queen, king and ace (owner, 2026-12-24). The deck is reshuffled every round.
 
 The host sets these in the lobby, and they lock when the game starts. The host can start with the defaults without opening settings.
 
@@ -53,7 +54,7 @@ The host sets these in the lobby, and they lock when the game starts. The host c
 
 "Smallest stack" means the smallest stack among players still in who have chips left. All-in players are ignored, otherwise the cap would be zero. "No limit" removes the cap: a player can raise up to all their chips.
 
-The fold-a-10 penalty is fixed at 10 chips and is not a setting.
+The penalty for folding a 10 (Classic) or an ace (Community cards) is fixed at 10 chips and is not a setting.
 
 ### 4.2 A round
 
@@ -64,20 +65,17 @@ The fold-a-10 penalty is fixed at 10 chips and is not a setting.
 3. One betting round runs. In round 1 a random seat acts first. Each round after that, the first turn moves to the next seat on the TV, skipping players who are out.
 4. All cards flip on the TV at once, including folded ones. The highest card among players still in wins the pot.
 
-**Community cards**
+**Community cards** (as in poker; owner, 2026-12-24)
 
-1. Ante, deal and first betting round run as in Classic.
-2. Two shared cards flip face up on the TV.
-3. A second betting round runs, unless fewer than two players can still bet. The player who started the first betting round starts this one too. If they cannot act, the next seat that can starts.
-4. All cards flip. The best three-card hand wins: your card plus the two shared cards.
+1. Ante, deal and first betting round run as in Classic. Each player still gets one card that only the others see.
+2. The flop: three shared cards flip face up on the TV. A betting round follows.
+3. The turn: a fourth shared card flips, and a betting round follows.
+4. The river: the fifth shared card flips, and the last betting round follows.
+5. All cards flip. The best five cards out of your own card and the five shared cards win.
 
-Hands rank in this order:
+The player who started the first betting round starts the others too. If they cannot act, the next seat that can starts. When fewer than two players can still bet, the remaining shared cards flip without betting.
 
-1. Run of three, such as 6-7-8. The higher top card wins. A 10 does not wrap round to 1.
-2. Pair. The higher pair wins, then the higher third card.
-3. High card. Compare the highest card, then the next, then the last.
-
-Three of a kind is impossible, because each number appears only twice.
+Hands rank as in poker, from best to worst: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card. The ace is the highest card and also counts as 1 in the straight ace-2-3-4-5. Between two hands of the same kind the higher cards decide, down to the fifth. Suits never decide; equal hands split the pot.
 
 **Betting**
 
@@ -88,11 +86,11 @@ Three of a kind is impossible, because each number appears only twice.
 - If you cannot cover a call or the ante, you go all-in. You can win only the part of the pot you matched, and the rest forms a side pot. With bets of 5, 10 and 10, the main pot is 15 and the side pot is 10.
 - If everyone else folds, the last player takes the pot. The cards still flip.
 
-**Folding a 10**
+**Folding a 10 or an ace**
 
-- Folding while holding a 10 costs 10 extra chips, or all you have left if that is less.
+- In Classic, folding while holding a 10 costs 10 extra chips, or all you have left if that is less. In Community cards the same goes for an ace, and a 10 costs nothing extra (owner, 2026-12-24).
 - The penalty is charged at the reveal, called out on the TV, and added to the main pot before payout. It is not shown earlier, because it would reveal the card.
-- It also applies when the timer folds a 10, and in Community cards mode (the PRD's proposed answers).
+- It also applies when the timer folds the card (the PRD's proposed answer).
 
 ### 4.3 Scoring, end and ranking (including ties)
 
@@ -112,8 +110,8 @@ The shuffle each round and the seat that acts first in round 1. Both must come f
 | State | Owner sees | Others see | Spectators / TV see | Revealed when |
 | --- | --- | --- | --- | --- |
 | A player's card | Hidden, shown as a question mark; no value is sent, also after rejoining | Every other player still in the game sees it, also after folding | Hidden, no value is sent. Players who are out of the game and spectators get the same view as the TV | The reveal at the end of the round |
-| Shared cards (Community cards) | Hidden | Hidden | Hidden | After the first betting round, on the TV |
-| Whether a folded card was a 10 | Hidden | Visible, as they see the card | Hidden | The reveal |
+| Shared cards (Community cards) | Hidden | Hidden | Hidden | Three after the first betting round, one after the second and one after the third, on the TV and the phones |
+| Whether a folded card was a 10 (Classic) or an ace (Community cards) | Hidden | Visible, as they see the card | Hidden | The reveal |
 | Chips, pot, bets, folds, turn, timer | Public | Public | Public | Always |
 
 A neighbour who glances at your phone can see their own card. The deal screen reminds players to tilt their phones away.
@@ -128,6 +126,7 @@ A neighbour who glances at your phone can see their own card. The deal screen re
 - **Must work with no internet on the LAN:** yes
 - **Players can report problems, handled automatically up to a proposed fix?** yes (template default, once hosted)
 - **Visual mood:** the owner's mockups (`docs/mockups/index.html`): deep purple table, bright yellow for the pot, turn and reveal, huge condensed numbers. Every player's chips are drawn as a stack by their name, so more chips means a visibly bigger stack
+- **Moves are animated**, above all on the TV (owner, 2026-12-24): a check, call, raise or fold rises as a label from the player's card, a folded card leaves towards the middle, and chips fly from the player's stack to the pot
 
 ## 7. Overrides of the baseline NFR
 

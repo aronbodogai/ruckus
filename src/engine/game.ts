@@ -1,5 +1,5 @@
-import { compareHands, generator, handOf, shuffledDeck, type Hand } from './cards';
-import { dealMs, foldTenPenalty, maxGameMs, revealMs, sharedMs, type Settings } from './settings';
+import { compareHands, costsToFold, deck, frenchDeck, generator, handOf, shuffledDeck, type Hand } from './cards';
+import { dealMs, foldPenalty, maxGameMs, openByStage, revealMs, sharedMs, type Settings } from './settings';
 
 /**
  * The whole game as one reducer: startMatch() followed by applyEvent() for each logged event.
@@ -44,8 +44,8 @@ export type Match = {
   startedAt: number;
   phase: Phase;
   round: number;
-  /** Betting round within the round: 1, or 2 in Community cards mode. */
-  stage: 1 | 2;
+  /** Betting round within the round: 1, or up to 4 in Community cards mode. */
+  stage: number;
   starter: string;
   actor: string | null;
   /** Counts turns, so a late tap can never act on a newer turn. */
@@ -53,7 +53,8 @@ export type Match = {
   deadline: number | null;
   topBet: number;
   shared: number[];
-  sharedOpen: boolean;
+  /** How many of the shared cards lie face up. */
+  opened: number;
   /** How many chips one drawn chip stands for. Fixed for a round. */
   chipUnit: number;
   players: Player[];
@@ -105,7 +106,7 @@ export function refuseMove(match: Match, id: string, move: Move): MoveError | nu
 export function startMatch(ids: string[], settings: Settings, seed: string, now: number): Match {
   const match: Match = {
     seed, settings, startedAt: now, phase: 'deal', round: 0, stage: 1, actor: null, turn: 0, deadline: null, topBet: 0,
-    shared: [], sharedOpen: false, chipUnit: 1, result: null,
+    shared: [], opened: 0, chipUnit: 1, result: null,
     starter: ids[generator(seed, 'first')(ids.length)]!,
     players: ids.map(id => ({ id, chips: settings.startingChips, card: null, bet: 0, paid: 0, folded: false, acted: false,
       last: null, outRound: null, cameBack: false })),
@@ -136,7 +137,7 @@ function tick(match: Match, now: number) {
       play(match, optionsFor(match, match.actor!).canCheck ? { type: 'check' } : { type: 'fold' }, true, now);
       break;
     case 'shared':
-      match.stage = 2;
+      match.stage++;
       match.topBet = 0;
       for (const player of match.players) Object.assign(player, { bet: 0, acted: false, last: player.folded ? player.last : null });
       openBetting(match, now);
@@ -161,8 +162,9 @@ function isOver(match: Match, now: number) {
 }
 
 function deal(match: Match, now: number) {
-  const cards = shuffledDeck(match.seed, ++match.round);
-  Object.assign(match, { phase: 'deal', stage: 1, actor: null, topBet: 0, sharedOpen: false, result: null, deadline: now + dealMs });
+  const community = match.settings.mode === 'community';
+  const cards = shuffledDeck(match.seed, ++match.round, community ? frenchDeck : deck);
+  Object.assign(match, { phase: 'deal', stage: 1, actor: null, topBet: 0, opened: 0, result: null, deadline: now + dealMs });
   for (const player of match.players) {
     const playing = player.outRound === null;
     player.cameBack = playing && player.chips === 0;
@@ -171,7 +173,7 @@ function deal(match: Match, now: number) {
     Object.assign(player, { card: playing ? cards.pop()! : null, chips: player.chips - ante, paid: ante, bet: 0,
       folded: false, acted: false, last: null });
   }
-  match.shared = match.settings.mode === 'community' ? [cards.pop()!, cards.pop()!] : [];
+  match.shared = community ? cards.splice(-5) : [];
   match.chipUnit = Math.ceil((potOf(match) + match.players.reduce((sum, player) => sum + player.chips, 0)) / 60);
 }
 
@@ -192,8 +194,8 @@ function pass(match: Match, first: string, now: number) {
     return;
   }
   match.actor = null;
-  if (match.settings.mode === 'community' && match.stage === 1 && match.players.filter(inRound).length > 1) {
-    Object.assign(match, { phase: 'shared', sharedOpen: true, deadline: now + sharedMs });
+  if (match.opened < match.shared.length && match.players.filter(inRound).length > 1) {
+    Object.assign(match, { phase: 'shared', opened: openByStage[match.stage], deadline: now + sharedMs });
   } else {
     settle(match, now);
   }
@@ -236,8 +238,8 @@ function settle(match: Match, now: number) {
   const contenders = dealt.filter(inRound);
   const penalties: RoundResult['penalties'] = [];
   for (const player of dealt) {
-    if (!player.folded || player.card !== 10) continue;
-    const amount = Math.min(foldTenPenalty, player.chips);
+    if (!player.folded || !costsToFold(player.card!)) continue;
+    const amount = Math.min(foldPenalty, player.chips);
     player.chips -= amount;
     penalties.push({ id: player.id, amount });
   }
@@ -264,7 +266,7 @@ function settle(match: Match, now: number) {
     won: [...won].map(([id, amount]) => ({ id, amount })).sort((left, right) => right.amount - left.amount),
     hands: contenders.map(player => ({ id: player.id, hand: hands.get(player.id)! })),
   };
-  Object.assign(match, { phase: 'reveal', actor: null, sharedOpen: match.shared.length > 0, deadline: now + revealMs });
+  Object.assign(match, { phase: 'reveal', actor: null, opened: match.shared.length, deadline: now + revealMs });
 }
 
 /** Most chips first. In Elimination, players who are out rank by how long they lasted. Level players share a place. */
@@ -276,7 +278,8 @@ export function rankingOf(match: Match): Ranking[] {
   return sorted.map(player => ({ id: player.id, chips: player.chips, place: sorted.findIndex(other => compare(other, player) === 0) + 1 }));
 }
 
-export type Replay = { version: 1; seats: { id: string; name: string }[]; settings: Settings; seed: string; startedAt: number;
+/** Version 2 since Community cards is played with a French deck. Classic games are the same in both. */
+export type Replay = { version: 1 | 2; seats: { id: string; name: string }[]; settings: Settings; seed: string; startedAt: number;
   events: GameEvent[]; ranking: Ranking[] };
 
 export function replayMatch(replay: Replay): Match {

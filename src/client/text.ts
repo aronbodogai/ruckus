@@ -1,3 +1,4 @@
+import { isFrench, rankOf, suitOf } from '../engine/cards';
 import { catalog } from '../shared/i18n';
 
 export type TextKey = keyof typeof catalog.ui;
@@ -15,4 +16,14 @@ export function fill(template: string, params: Params = {}) {
 }
 export const text = (key: TextKey, params?: Params) => fill(catalog.ui[key], params);
 export const chips = (count: number) => count === 1 ? text('chipOne') : text('chips', { count });
+/** What is printed on a card: a number, or J, Q, K and A. */
+export const rankName = (card: number) => ({ 11: 'J', 12: 'Q', 13: 'K', 14: 'A' })[rankOf(card)] ?? String(rankOf(card));
+/** A card in words, for screen readers. */
+export function cardLabel(card: number | null): string {
+  if (card === null) return text('hiddenCard');
+  if (!isFrench(card)) return text('cardOf', { card });
+  const rank = rankOf(card);
+  const names: Record<number, TextKey> = { 11: 'rank_jack', 12: 'rank_queen', 13: 'rank_king', 14: 'rank_ace' };
+  return text('cardSuit', { rank: names[rank] ? text(names[rank]) : rank, suit: text((['suit_clubs', 'suit_diamonds', 'suit_hearts', 'suit_spades'] as const)[suitOf(card)]!) });
+}
 export { catalog };

@@ -1,12 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { compareHands, deck, generator, handOf, shuffledDeck } from '../src/engine/cards';
+import { compareHands, costsToFold, deck, frenchDeck, generator, handOf, shuffledDeck } from '../src/engine/cards';
 import { applyEvent, optionsFor, potOf, potsFor, rankingOf, refuseMove, replayMatch, startMatch, type GameEvent, type Match, type Move, type Replay } from '../src/engine/game';
 import { defaultSettings, limits, maxGameMs, fullSettings, type Settings } from '../src/engine/settings';
 import { botDelay, botMove, botNames, winChance } from '../src/shared/bot';
-import { project, visibleCard, type RoomModel } from '../src/shared/projection';
+import { awaited, project, visibleCard, type RoomModel } from '../src/shared/projection';
 
 const seed = '00112233445566778899aabbccddeeff';
+/** French cards by name: 'Ah Td 2c'. */
+const french = (list: string) => list.split(' ').map(name => ('23456789TJQKA'.indexOf(name[0]!) + 2) * 10 + 'cdhs'.indexOf(name[1]!));
 const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const settings = (changes: Partial<Settings> = {}) => fullSettings.parse({ ...defaultSettings, ...changes });
 const chipsIn = (match: Match) => match.players.reduce((sum, player) => sum + player.chips, 0) +
@@ -46,16 +48,38 @@ describe('cards', () => {
     for (const count of counts) expect(Math.abs(count - 2000)).toBeLessThan(200);
   });
 
-  it('ranks runs over pairs over high cards', () => {
-    const beats = (left: number, right: number, shared: number[]) => compareHands(handOf(left, shared), handOf(right, shared));
-    expect(beats(8, 5, [6, 7])).toBeGreaterThan(0);
-    expect(beats(5, 7, [6, 7])).toBeGreaterThan(0);
-    expect(beats(6, 7, [6, 7])).toBeLessThan(0);
-    expect(beats(9, 8, [4, 4])).toBeGreaterThan(0);
-    expect(beats(7, 10, [7, 2])).toBeGreaterThan(0);
-    expect(handOf(1, [9, 10]).kind).toBe('high');
-    expect(beats(5, 4, [9, 2])).toBeGreaterThan(0);
-    expect(beats(3, 3, [9, 6])).toBe(0);
+  it('has 52 different French cards', () => {
+    expect(new Set(frenchDeck).size).toBe(52);
+    expect(frenchDeck).toEqual(expect.arrayContaining(french('2c Td Jh Ks As')));
+    expect([...shuffledDeck(seed, 1, frenchDeck)].sort((left, right) => left - right)).toEqual(frenchDeck);
+    expect(frenchDeck.filter(costsToFold)).toEqual(french('Ac Ad Ah As'));
+    expect(deck.filter(costsToFold)).toEqual([10, 10]);
+  });
+
+  it('ranks poker hands from the best five of six cards', () => {
+    // From best to worst; each pair of hands on one line has the same kind.
+    const order: [string, string][] = [
+      ['straightFlush', 'As Ks Qs Js Ts 2d'], ['straightFlush', '5h 4h 3h 2h Ah Ad'],
+      ['four', '9c 9d 9h 9s Kd 2c'], ['four', '9c 9d 9h 9s Qd 2c'],
+      ['fullHouse', 'Kc Kd Kh 2s 2d 9c'], ['fullHouse', 'Qc Qd Qh Js Jd Jc'],
+      ['flush', 'Ah 9h 7h 4h 2h Kd'], ['flush', 'Kh Qh 7h 4h 3h 2h'],
+      ['straight', 'Ac Kd Qh Js Tc 2d'], ['straight', '6c 5d 4h 3s 2c Ad'], ['straight', '5c 4d 3h 2s Ac Kd'],
+      ['three', '7c 7d 7h As 4c 2d'], ['three', '7c 7d 7h Ks Qc 2d'],
+      ['twoPair', 'Ac Ad 3h 3s 9c 4d'], ['twoPair', 'Kc Kd Qh Qs Jc Jd'], ['twoPair', 'Kc Kd Qh Qs Tc 2d'],
+      ['pair', '8c 8d Ah Ks 4c 2d'], ['pair', '8c 8d Ah Qs 4c 2d'],
+      ['high', 'Ac Jd 9h 7s 4c 2d'], ['high', 'Kc Qd Jh 9s 4c 2d'],
+    ];
+    const hands = order.map(([, cards]) => { const [own, ...shared] = french(cards); return handOf(own!, shared); });
+    expect(hands.map(hand => hand.kind)).toEqual(order.map(([kind]) => kind));
+    for (let index = 1; index < hands.length; index++) expect(compareHands(hands[index - 1]!, hands[index]!), order[index]![1]).toBeGreaterThan(0);
+  });
+
+  it('plays the board when a card does not help, and never compares suits', () => {
+    const board = french('Ac Kd Qh Js 9c');
+    const beats = (left: string, right: string) => compareHands(handOf(french(left)[0]!, board), handOf(french(right)[0]!, board));
+    expect(beats('2c', '8d')).toBe(0);
+    expect(beats('Td', 'Ad')).toBeGreaterThan(0);
+    expect(beats('Kc', 'Ks')).toBe(0);
     expect(compareHands(handOf(9, []), handOf(8, []))).toBeGreaterThan(0);
     expect(compareHands({ kind: 'high', score: [0, 9] }, { kind: 'high', score: [0] })).toBeGreaterThan(0);
     expect(compareHands({ kind: 'high', score: [0] }, { kind: 'high', score: [0, 9] })).toBeLessThan(0);
@@ -107,7 +131,7 @@ describe('betting', () => {
     expect(match.result).toMatchObject({ uncontested: true, won: [{ id: 'c', amount: 28 }],
       pots: [{ amount: 28, winners: ['c'], returned: false }, { amount: 10, winners: ['c'], returned: true }] });
     expect(stacks(match)).toEqual([24, 14, 52]);
-    const view = project({ code: 'ABCDE', allowAgents: true, settings: match.settings, match, revision: 1, seats: [] }, { role: 'tv', host: false });
+    const view = project({ code: 'ABCDE', allowAgents: true, settings: match.settings, match, revision: 1, seats: [], ready: [] }, { role: 'tv', host: false });
     expect(view.match!.pot).toBe(28);
   });
 
@@ -144,22 +168,36 @@ describe('betting', () => {
 });
 
 describe('community cards', () => {
-  it('opens two shared cards and bets again from the same seat', () => {
-    let match = run(table([8, 6, 1], { mode: 'community' }, { shared: [6, 7], starter: 'b' }), 'check', 'fold', 'check');
-    expect(match).toMatchObject({ phase: 'shared', sharedOpen: true });
-    match = run(match, 'tick');
-    expect(match).toMatchObject({ phase: 'betting', stage: 2, actor: 'b', topBet: 0 });
-    match = run(match, 3, 'call');
+  const poker = (cards: string, shared: string, setup: { chips?: number[]; starter?: string } = {}) =>
+    table(french(cards), { mode: 'community' }, { ...setup, shared: french(shared) });
+
+  it('opens flop, turn and river with a betting round after each, always from the same seat', () => {
+    let match = run(poker('8c 6d 2h', '6c 7d 9h Ts Kc', { starter: 'b' }), 'check', 'fold', 'check');
+    for (const [stage, opened] of [[2, 3], [3, 4], [4, 5]] as const) {
+      expect(match).toMatchObject({ phase: 'shared', opened });
+      match = run(match, 'tick');
+      expect(match).toMatchObject({ phase: 'betting', stage, actor: 'b', topBet: 0 });
+      match = stage === 4 ? run(match, 3, 'call') : run(match, 'check', 'check');
+    }
     expect(match).toMatchObject({ phase: 'reveal', result: { won: [{ id: 'a', amount: 9 }] } });
-    expect(match.result!.hands[0]).toMatchObject({ id: 'a', hand: { kind: 'run' } });
+    expect(match.result!.hands[0]).toMatchObject({ id: 'a', hand: { kind: 'straight', score: [4, 10] } });
   });
 
-  it('skips the second round when fewer than two players can bet, or only one is left', () => {
-    let match = run(table([8, 6], { mode: 'community' }, { chips: [5, 5] }), 4, 'call');
-    expect(match.phase).toBe('shared');
-    expect(run(match, 'tick')).toMatchObject({ phase: 'reveal' });
-    match = run(table([8, 6], { mode: 'community' }), 'fold');
-    expect(match).toMatchObject({ phase: 'reveal', sharedOpen: true, result: { uncontested: true } });
+  it('runs out the board when nobody can bet, and shows all of it when only one is left', () => {
+    let match = run(poker('8c 6d', '6c 7d 9h Ts Kc', { chips: [5, 5] }), 4, 'call');
+    for (const opened of [3, 4, 5]) {
+      expect(match).toMatchObject({ phase: 'shared', opened });
+      match = run(match, 'tick');
+    }
+    expect(match.phase).toBe('reveal');
+    match = run(poker('8c 6d', '6c 7d 9h Ts Kc'), 'fold');
+    expect(match).toMatchObject({ phase: 'reveal', opened: 5, result: { uncontested: true } });
+  });
+
+  it('charges a folded ace, not a folded 10', () => {
+    const board = '2c 7d 9h Js Kc';
+    expect(run(poker('Ad 6d', board), 'fold').result!.penalties).toEqual([{ id: 'a', amount: 10 }]);
+    expect(run(poker('Td 6d', board), 'fold').result!.penalties).toEqual([]);
   });
 });
 
@@ -249,14 +287,14 @@ describe('simulated games', () => {
   it('replay exactly and keep their fingerprint', () => {
     const prints = [1, 2, 3].map(index => {
       const { match, events, ids, chosen, gameSeed } = simulate(index, index % 2 ? 'classic' : 'community');
-      const replay: Replay = { version: 1, seats: ids.map(id => ({ id, name: id })), settings: chosen, seed: gameSeed, startedAt: 0, events, ranking: rankingOf(match) };
+      const replay: Replay = { version: 2, seats: ids.map(id => ({ id, name: id })), settings: chosen, seed: gameSeed, startedAt: 0, events, ranking: rankingOf(match) };
       expect(JSON.stringify(replayMatch(JSON.parse(JSON.stringify(replay))))).toBe(JSON.stringify(match));
       return JSON.stringify([match.round, match.starter, match.players.map(player => [player.chips, player.card])]);
     });
     expect(prints).toMatchInlineSnapshot(`
       [
         "[7,"a",[[0,6],[0,7],[1140,3],[0,6],[0,3],[228,8]]]",
-        "[3,"f",[[780,5],[0,2],[0,8],[0,null],[0,9],[0,7]]]",
+        "[4,"a",[[0,121],[0,null],[0,null],[780,32],[0,null],[0,130]]]",
         "[88,"c",[[0,null],[0,1],[429,8]]]",
       ]
     `);
@@ -264,7 +302,7 @@ describe('simulated games', () => {
 });
 
 describe('bots', () => {
-  const viewOf = (match: Match, seatId = match.actor!) => project({ code: 'ABCDE', allowAgents: true, settings: match.settings, match, revision: 1, seats: [] },
+  const viewOf = (match: Match, seatId = match.actor!) => project({ code: 'ABCDE', allowAgents: true, settings: match.settings, match, revision: 1, seats: [], ready: [] },
     { role: 'player', host: false, seatId });
 
   function botGame(gameSeed: string, seats: number, changes: Partial<Settings>) {
@@ -287,19 +325,25 @@ describe('bots', () => {
 
   it('never use their own card', () => {
     for (const mode of ['classic', 'community'] as const) {
-      const moves = [1, 5, 10].map(card => botMove(viewOf(table([card, 4, 7], { mode }, { shared: mode === 'community' ? [2, 9] : [] })), seed));
+      const moves = (mode === 'classic' ? [1, 5, 10] : french('2c 9d As')).map(card =>
+        botMove(viewOf(table([card, ...mode === 'classic' ? [4, 7] : french('4c 7h')], { mode }, { shared: mode === 'community' ? french('2d 9s Kc 5h 5d') : [] })), seed));
       expect(moves[1]).toEqual(moves[0]);
       expect(moves[2]).toEqual(moves[0]);
     }
   });
 
   it('judge their chance from the cards they cannot see', () => {
+    const chance = (match: Match) => winChance(viewOf(match), generator(seed, 'chance'));
     // Against one 1, only the other 1 ties: 18 wins and half a win in 19 cards.
-    expect(winChance(viewOf(table([5, 1])).match!, 'a')).toBeCloseTo(18.5 / 19);
-    expect(winChance(viewOf(table([5, 10])).match!, 'a')).toBeCloseTo(0.5 / 19);
-    const open = run(table([1, 8], { mode: 'community' }, { shared: [6, 7] }), 'check', 'check', 'tick');
-    // The rival has 6-7-8. Only a tie with the other 8 is left.
-    expect(winChance(viewOf(open).match!, 'a')).toBeCloseTo(0.5 / 17);
+    expect(chance(table([5, 1]))).toBeCloseTo(18.5 / 19);
+    expect(chance(table([5, 10]))).toBeCloseTo(0.5 / 19);
+    const poker = (rival: string) => table(french('2c ' + rival), { mode: 'community' }, { shared: french('6h 7d 9h Ts Kc') });
+    const river = run(poker('8d'), 'check', 'check', 'tick', 'check', 'check', 'tick', 'check', 'check', 'tick');
+    // The rival has a straight to the 10. Only the other three eights tie.
+    expect(chance(river)).toBeCloseTo(1.5 / 46);
+    // Before the flop it tries out random deals: an ace is hard to beat, a 2 is not.
+    expect(chance(poker('Ad'))).toBeLessThan(0.35);
+    expect(chance(poker('2d'))).toBeGreaterThan(0.65);
   });
 
   it('fold bad odds, call good ones, and answer within the turn', () => {
@@ -336,40 +380,54 @@ describe('bots', () => {
       expect(Object.keys(seen).sort()).toEqual(['call', 'check', 'fold', 'raise']);
       expect(Math.max(...lengths)).toBeLessThan(150);
       expect(slowest).toBeLessThan(100);
-    });
+    }, 60_000);
 });
 
 describe('playtests', () => {
   const folder = new URL('../playtests/', import.meta.url);
-  it.each(readdirSync(folder).filter(name => name.endsWith('.replay.json')))('replays %s to the same ranking', name => {
-    const replay = JSON.parse(readFileSync(new URL(name, folder), 'utf8')) as Replay;
+  it.each(readdirSync(folder).filter(name => name.endsWith('.replay.json'))
+    .map(name => [name, JSON.parse(readFileSync(new URL(name, folder), 'utf8')) as Replay] as const)
+    // Community cards had other rules in version 1. Those games stay as records only.
+    .filter(([, replay]) => replay.version === 2 || replay.settings.mode === 'classic'))('replays %s to the same ranking', (_, replay) => {
     expect(rankingOf(replayMatch(replay))).toEqual(replay.ranking);
   });
 });
 
 describe('projection', () => {
-  const model = (match: Match | null): RoomModel => ({ code: 'ABCDE', allowAgents: true, settings: defaultSettings, match, revision: 1,
+  const model = (match: Match | null): RoomModel => ({ code: 'ABCDE', allowAgents: true, settings: defaultSettings, match, revision: 1, ready: [],
     seats: names.slice(0, 3).map(id => ({ id, name: id, kind: 'human' as const })) });
 
   it('hides your own card, and every card from people who are not in the game', () => {
-    const match = run(table([10, 4, 3], { mode: 'community' }), 'fold');
+    const match = run(table(french('Ac 4d 3h'), { mode: 'community' }), 'fold');
     const cards = (view: ReturnType<typeof project>) => view.match!.players.map(player => player.card);
     const player = project(model(match), { role: 'player', host: true, seatId: 'a' });
-    expect(cards(player)).toEqual([null, 4, 3]);
+    expect(cards(player)).toEqual([null, ...french('4d 3h')]);
     expect(player.options).toBeNull();
     expect(project(model(match), { role: 'player', host: false, seatId: 'b' }).options).toMatchObject({ canCheck: true });
     for (const role of ['tv', 'spectator', 'host'] as const) {
       const view = project(model(match), { role, host: role === 'host' });
       expect(cards(view)).toEqual([null, null, null]);
-      expect(view.match!.shared).toEqual([null, null]);
+      expect(view.match!.shared).toEqual([null, null, null, null, null]);
       expect(JSON.stringify(view)).not.toMatch(/seed|penalt/);
     }
-    const opened = run(table([5, 4, 3], { mode: 'community' }, { shared: [6, 7] }), 'check', 'check', 'check');
+    const opened = run(table(french('5c 4d 3h'), { mode: 'community' }, { shared: french('6c 7d 9h Ts Kc') }), 'check', 'check', 'check');
     const shared = project(model(opened), { role: 'tv', host: false });
-    expect(shared.match!.shared).toEqual([6, 7]);
+    expect(shared.match!.shared).toEqual([...french('6c 7d 9h'), null, null]);
     expect(cards(shared)).toEqual([null, null, null]);
     match.players[2]!.outRound = 1;
     expect(visibleCard(match, match.players[0]!, match.players[2])).toBeNull();
+  });
+
+  it('waits for the people who played the round, or for everyone once only bots are left', () => {
+    const match = run(table([5, 4, 3]), 'check', 'check', 'check');
+    const seats = names.slice(0, 3).map((id, index) => ({ id, name: id, kind: index === 2 ? 'bot' as const : 'human' as const }));
+    expect(awaited({ match, seats })).toEqual(['a', 'b']);
+    match.players[0]!.card = null;
+    expect(awaited({ match, seats })).toEqual(['b']);
+    match.players[1]!.card = null;
+    expect(awaited({ match, seats })).toEqual(['a', 'b']);
+    expect(awaited({ match: run(match, 'tick'), seats })).toEqual([]);
+    expect(awaited({ match: null, seats })).toEqual([]);
   });
 
   it('shows everything at the reveal and the ranking at the end', () => {

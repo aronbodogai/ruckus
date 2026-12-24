@@ -74,9 +74,9 @@
     },
     {
       "id": "NFR-GAME-2",
-      "requirement": "A folded 10 stays secret",
-      "target": "Before the reveal, nothing sent to the player who folded, the TV or spectators shows that the card was a 10 or that a penalty is due",
-      "check": "Leak test that folds a 10 and scans every frame and MCP response until the reveal",
+      "requirement": "A folded 10 or ace stays secret",
+      "target": "Before the reveal, nothing sent to the player who folded, the TV or spectators shows that the card was a 10 (Classic) or an ace (Community cards), or that a penalty is due",
+      "check": "Leak test that folds the card and scans every frame and MCP response until the reveal",
       "reason": "GAME_RULES §4.2 and §5"
     },
     {
