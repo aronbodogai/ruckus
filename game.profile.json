@@ -23,6 +23,7 @@
   "rulesVideo": true,
   "mcp": true,
   "offlineLan": true,
+  "userReports": true,
   "seasonal": { "enabled": false, "region": "HU", "timeZone": "Europe/Budapest" },
   "nfrOverrides": {},
   "nfrAdditions": []

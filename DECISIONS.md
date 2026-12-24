@@ -9,6 +9,7 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 ### Bootstrap (2026-12-24)
 
 - Exported from `party-game-template` at `88369fc3990e70fac7b3a98a1952f77d9b9c9fe8`, whose content is identical to template `main` at `95e5641bdbe0630e2f8193f478d937135997e0ac`. Name "Ruckus" (slug `ruckus`) picked by the agent at the owner's request; no game rules exist yet.
+- Requirements updated from template branch `user-reports-and-hardening` at `da5cef195e40c739d2f2e234689f4cff81f0702a` (2026-12-24), before its pull request was merged.
 
 ## Inherited from the template (2026-12-03)
 
@@ -31,4 +32,5 @@ Platform defaults carried over from Mystery Stock Market and Time Budget. They h
 - **Tests:** Vitest for the engine (Node) and the Worker (`@cloudflare/vitest-pool-workers`, workerd); Playwright for one end-to-end game with WebSocket frame scanning.
 - **Deploy:** Cloudflare Workers Builds deploys `main`; GitHub Actions runs the `quality` check required to merge.
 - **UI:** dark and light themes from `prefers-color-scheme` with a saved override; up/down and state always carry an arrow or text, never colour alone.
+- **Requirements from AnalyzeForever (owner's call, 2026-12-24):** automatic handling of user reports (NFR-REP-1 to 8, on by default through `userReports`), quality before load-time and size targets, open tabs after a release (NFR-REL-9), a content security policy (NFR-SEC-8) and no player text as HTML (NFR-SEC-9). Adapted by the agent: the rows keep AnalyzeForever's IDs, so NFR-REL-8 is unused here; mid-game reports may not reveal hidden state; and, unlike AnalyzeForever, reports need no third-party CAPTCHA, because games make no outside requests (NFR-LIC-5); NFR-REP-8 limits cover spam.
 - **How to Play (owner's call, 2026-12-03):** new games default to an animated, captioned walkthrough and generated English narration, following the scene-based approach in Mystery Stock Market and Time Budget.

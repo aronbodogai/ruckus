@@ -68,6 +68,7 @@ everything is public.
 - **Generated English narration:** yes by default. Write one English caption per scene and generate matching clips. Other languages need localized captions, with recordings optional.
 - **Animated How to Play walkthrough:** yes by default. Specify the first player action, one worked round and the scoring or ending to illustrate.
 - **Must work with no internet on the LAN:** yes / no
+- **Players can report problems, handled automatically up to a proposed fix?** yes by default (once hosted) / no
 - **Visual mood:** a few words for DESIGN.md
 
 ## 7. Overrides of the baseline NFR
