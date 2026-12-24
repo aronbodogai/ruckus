@@ -39,6 +39,10 @@ With the dev server running, two scripts test it from outside:
 - `node scripts/mcp-match.mjs 4 community` plays a whole game through the agent tools and prints their response times.
 - `node scripts/load.mjs` plays five rooms at once, one of them full, and prints how long an action takes to reach every screen.
 
+## Publishing
+
+The game is at https://ruckus.aroncreates.com. To deploy, check out an up-to-date `main` and run `npm run build`, then `npm run deploy`.
+
 ## AI players
 
-Locally, agents can play through `http://localhost:5173/mcp` when `.dev.vars` contains `MCP_DEV_LOGIN="1"`. They see exactly what a person in that seat would see and are labelled in the lobby, and the host can switch them off.
+Locally, agents can play through `http://localhost:5173/mcp` when `.dev.vars` contains `MCP_DEV_LOGIN="1"`. They see exactly what a person in that seat would see and are labelled in the lobby, and the host can switch them off. Online, `/mcp` is closed until agents have a login.

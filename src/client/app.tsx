@@ -77,7 +77,7 @@ function App() {
   return <>
     {failed && <p className="error toast" role="alert">{errors.INTERNAL} (INTERNAL)</p>}
     {session ? <RoomScreen session={session} howTo={required => setGuide(required ? 'required' : 'open')} /> :
-      tv ? <PairTv /> : <><Home code={code} howTo={() => setGuide('open')} /><footer>{ui.brand} · {text('version', { version })}</footer></>}
+      tv ? <PairTv /> : <><Home code={code} howTo={() => setGuide('open')} /><footer>{ui.brand} · {text('version', { version })} · <a href="https://github.com/aronbodogai/ruckus">{ui.source}</a></footer></>}
     {guide && <Guide required={guide === 'required'} close={() => { localStorage.setItem('ruckus:rules', '1'); setGuide(null); }} />}
   </>;
 }

@@ -4,7 +4,7 @@
   "slug": "ruckus",
   "domain": "ruckus.aroncreates.com",
   "inspiration": "the hidden-card poker game in The Genius",
-  "stage": 1,
+  "stage": 2,
   "players": {
     "min": 2,
     "max": 8

@@ -7,7 +7,7 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 
 - **Stack:** Cloudflare Worker + SQLite-backed Durable Objects (WebSocket Hibernation API, alarms), run locally through Vite + `@cloudflare/vite-plugin` (workerd); React SPA; a pure TypeScript game engine shared by client and server; zod for the wire protocol.
 - **Table size (from the rules):** 2–8 seats, up to 8 spectators and 1 TV displays per room. Timing model: `turn-based`.
-- **Production domain:** `https://ruckus.aroncreates.com`, a subdomain of `aroncreates.com` (stage 2). Current stage: 1.
+- **Production domain:** `https://ruckus.aroncreates.com`, a subdomain of `aroncreates.com` (stage 2). Current stage: 2.
 - **Out of scope:** payments, analytics, accounts for browser play.
 - **Quality comes first.** The load-time and size targets in NFR-PERF-3 are guides. When one conflicts with visual quality, such as smooth, detailed animations, keep the quality and show a loading indicator. Requirements for latency, frame rate, fair play, security and privacy stay firm.
 - Each requirement has an ID (`NFR-<area>-<n>`), a measurable target and how it is checked.
@@ -105,6 +105,7 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 | NFR-ENV-5 | Browsers | Latest two Chrome, Safari (iOS) and Firefox on phone and PC | Cross-browser smoke test |
 | NFR-ENV-6 | Offline LAN play | A party works with no internet: fonts, audio and scripts served locally | Disconnect the uplink and play a round |
 | NFR-ENV-7 | Hosting | From stage 2 the Worker serves `https://ruckus.aroncreates.com` as a Workers custom domain on the `aroncreates.com` zone; `workers_dev` is off and `PUBLIC_ORIGIN` is `https://ruckus.aroncreates.com` | After the first deploy, `https://ruckus.aroncreates.com` loads with a valid certificate and join links and QR codes use it |
+| NFR-ENV-9 | Project tile | Once hosted (stage 2), the game has a tile on the projects page of `aroncreates.com`: name, one-sentence description, link to `https://ruckus.aroncreates.com` and a screenshot with alt text and no real player names | Open the projects page and follow the tile to the game |
 
 ## Headless mode and AI-agent access (MCP)
 
