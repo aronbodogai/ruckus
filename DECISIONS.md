@@ -9,7 +9,7 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 ### Bootstrap (2026-12-24)
 
 - Exported from `party-game-template` at `88369fc3990e70fac7b3a98a1952f77d9b9c9fe8`, whose content is identical to template `main` at `95e5641bdbe0630e2f8193f478d937135997e0ac`. Name "Ruckus" (slug `ruckus`) picked by the agent at the owner's request; no game rules exist yet.
-- Requirements updated from template branch `user-reports-and-hardening` at `da5cef195e40c739d2f2e234689f4cff81f0702a` (2026-12-24), before its pull request was merged.
+- Requirements updated to template `main` at `9cdee93f39f22949593885562047f2a4de191ccb` (2026-12-24).
 
 ## Inherited from the template (2026-12-03)
 
