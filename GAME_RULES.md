@@ -61,7 +61,7 @@ The fold-a-10 penalty is fixed at 10 chips and is not a setting.
 
 1. Everyone pays the ante into the pot.
 2. Each player gets one card. They see all the others, not their own.
-3. One betting round runs. The first player to act moves one seat each round.
+3. One betting round runs. In round 1 a random seat acts first. Each round after that, the first turn moves to the next seat on the TV, skipping players who are out.
 4. All cards flip on the TV at once, including folded ones. The highest card among players still in wins the pot.
 
 **Community cards**
@@ -104,7 +104,7 @@ Three of a kind is impossible, because each number appears only twice.
 
 ### 4.4 Randomness
 
-The shuffle each round. It must come from a seed so games replay exactly.
+The shuffle each round and the seat that acts first in round 1. Both must come from a seed so games replay exactly.
 
 ## 5. Hidden information
 
@@ -141,7 +141,7 @@ Real money or anything that can be cashed out; computer-controlled players; remo
 ## 9. Open questions
 
 - Does the raise cap limit each raise, or the total a player can add in a betting round? What is the smallest raise?
-- Who acts first in round 1, and in the second betting round of Community cards?
+- Who acts first in the second betting round of Community cards?
 - May spectators and eliminated players see the cards before the reveal? They could tell a player.
 - A comeback stack of 0 is allowed. Does the busted player then sit out the rest of the game?
 - Final ranking when players finish level, and when several bust in the same round of Elimination.
