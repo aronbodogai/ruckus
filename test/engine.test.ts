@@ -269,6 +269,10 @@ describe('projection', () => {
       expect(view.match!.shared).toEqual([null, null]);
       expect(JSON.stringify(view)).not.toMatch(/seed|penalt/);
     }
+    const opened = run(table([5, 4, 3], { mode: 'community' }, { shared: [6, 7] }), 'check', 'check', 'check');
+    const shared = project(model(opened), { role: 'tv', host: false });
+    expect(shared.match!.shared).toEqual([6, 7]);
+    expect(cards(shared)).toEqual([null, null, null]);
     match.players[2]!.outRound = 1;
     expect(visibleCard(match, match.players[0]!, match.players[2])).toBeNull();
   });

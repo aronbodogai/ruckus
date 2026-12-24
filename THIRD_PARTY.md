@@ -290,7 +290,6 @@ The table covers npm packages in the pinned lockfile, including development and 
 | picomatch@4.0.7 | MIT |
 | pkce-challenge@5.0.2 | MIT |
 | playwright-core@1.65.2 | Apache-2.0 |
-| playwright-core@1.66.1 | Apache-2.0 |
 | playwright@1.65.2 | Apache-2.0 |
 | pngjs@5.0.0 | MIT |
 | postcss@8.5.35 | MIT |

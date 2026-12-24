@@ -18,8 +18,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Uncomment once Playwright is a dependency:
-      # - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium
       - name: Install TruffleHog
         shell: bash
         run: |

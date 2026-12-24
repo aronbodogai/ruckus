@@ -88,7 +88,7 @@
     "pot": "Pot {count}", "potLines": "chips in the pot", "youHave": "You have {count}", "toCall": "{count} to call", "nothingToCall": "Nothing to call", "chips": "{count} chips", "chipOne": "1 chip",
     "dealing": "New cards", "opening": "Shared cards open", "yourTurn": "Your turn", "turnOf": "{name}'s turn", "thinkingAbout": "{name} is thinking", "startsFirst": "{name} starts",
     "secondsLeft": "{count} seconds left", "hidden": "Hidden", "hiddenCard": "Hidden card", "cardOf": "Card {card}", "sharedCards": "Shared cards, part of every hand",
-    "check": "Check", "call": "Call {count}", "callAllIn": "All-in for {count}", "raiseBy": "Raise by {count}", "fold": "Fold", "raiseLess": "Raise by less", "raiseMore": "Raise by more",
+    "check": "Check", "call": "Call {count}", "callAllIn": "All-in for {count}", "raise": "Raise", "raiseBy": "Raise by {count}", "fold": "Fold", "raiseLess": "Raise by less", "raiseMore": "Raise by more",
     "capStack": "You can raise by up to {count}, the smallest stack", "capFixed": "You can raise by up to {count}, the raise cap", "capOwn": "You can raise by up to {count}, all you have", "noRaise": "You cannot raise now",
     "foldWarning": "Folding a 10 costs you 10 extra chips", "tilt": "Tilt your phone away so nobody sees their own card",
     "st_in": "In", "st_thinking": "Thinking", "st_out": "Out", "st_allIn": "All-in", "st_back": "Back with {count}",
