@@ -84,6 +84,7 @@ Three of a kind is impossible, because each number appears only twice.
 - On your turn you check, call, raise or fold. You can check only when there is nothing to call.
 - If your timer runs out, the server checks for you when it can and folds when it cannot, even if your phone is offline.
 - A betting round ends when everyone still in has matched the top bet or is all-in. A raise gives the others another turn.
+- A raise adds at least 1 chip on top of the current top bet. The raise cap limits each raise, not a player's total, so players can raise again when their turn comes back.
 - If you cannot cover a call or the ante, you go all-in. You can win only the part of the pot you matched, and the rest forms a side pot. With bets of 5, 10 and 10, the main pot is 15 and the side pot is 10.
 - If everyone else folds, the last player takes the pot. The cards still flip.
 
@@ -140,7 +141,6 @@ Real money or anything that can be cashed out; computer-controlled players; remo
 
 ## 9. Open questions
 
-- Does the raise cap limit each raise, or the total a player can add in a betting round? What is the smallest raise?
 - Who acts first in the second betting round of Community cards?
 - May spectators and eliminated players see the cards before the reveal? They could tell a player.
 - A comeback stack of 0 is allowed. Does the busted player then sit out the rest of the game?

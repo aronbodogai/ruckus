@@ -13,6 +13,7 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 - `GAME_RULES.md` filled from the owner's "Indian Poker PRD" (Claude doc, 2026-12-24; copy in `docs/PRD.md`). The PRD's proposed answers to its open questions are used as it says; anything it leaves open is TBD.
 - Raise cap (owner's call, 2026-12-24): with Fixed amount the host picks 1 to 50 chips, default 5; the host can also remove the cap with No limit. This adds a ninth lobby setting to the PRD's eight.
 - First to act (owner's call, 2026-12-24): a random seat in round 1, then the next seat each round, so the first turn visibly travels round the table on the TV. Skipping players who are out is the agent's reading.
+- Raise size (owner's call, 2026-12-24): the raise cap limits each raise, not the total for the betting round; the smallest raise is 1 chip. Measuring a raise on top of the current top bet is the agent's reading.
 
 ## Inherited from the template (2026-12-03)
 
