@@ -50,6 +50,16 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 - Joining a TV by scanning alone is a requirement for every game with a TV: NFR-UX-13 in the template's baseline, copied here (owner's call, 2026-12-24).
 - The QR code holds a random 128-bit name that the server makes for each waiting TV. The TV gets its credential over its own open connection, so the credential is never in the QR code (agent).
 
+## Poker, Ready and moves (2026-12-24)
+
+- Community cards is played like poker (owner's call): a 52-card French deck, flop, turn and river, and a betting round before and after each. Each player keeps one hidden card and plays the best five of six. This replaces the PRD's two shared cards and three-card hands. Classic keeps its 20 cards.
+- In Community cards folding an ace costs 10 extra chips, and folding a 10 no longer does (owner's call). The amount and the moment are those of the fold-a-10 rule (agent).
+- Agent's readings: antes instead of blinds, the raise caps stay as they are, the round's starter opens every betting round, an ace also counts as 1 in a straight, and all five shared cards are shown at the reveal even when everyone else folded.
+- Ready (owner's call): the reveal ends at once when everyone is ready, otherwise after its 10 seconds. The agent decided who counts: people and agents who played the round. Bots never count, and players who are out count only when nobody else is left to wait for. A phone that is off simply lets the timer run.
+- Moves are animated (owner's call), on the TV and the phones. The last move of a round is shown for 1.5 seconds before the reveal (agent). With reduced motion only the label appears.
+- The lobby's Connect a TV has a camera button (owner's call). The phone reads the picture itself with `jsqr`, because iPhones have no QR reader for web pages; nothing leaves the phone (agent).
+- Exported games are version 2. Community cards games from before this change stay in `playtests/` as records but cannot be replayed with the new rules, and a running one returns to the lobby (agent).
+
 ## Repository
 
 - Public repository on GitHub with a protected `main` (owner's call, 2026-12-24): changes need a pull request, and the `quality` and `secrets` checks must pass. `secrets` scans every commit with TruffleHog (owner's request); `quality` scans the current files. No approving review is required, because the owner works alone (agent, same as the owner's other games).

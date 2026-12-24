@@ -3,7 +3,9 @@ import type { Settings } from '../engine/settings';
 import type { Access } from './protocol';
 
 export type Seat = { id: string; name: string; kind: 'human' | 'agent' | 'bot' };
-export type RoomModel = { code: string; seats: Seat[]; allowAgents: boolean; settings: Settings; match: Match | null; revision: number };
+export type RoomModel = { code: string; seats: Seat[]; allowAgents: boolean; settings: Settings; match: Match | null; revision: number;
+  /** Seats that have tapped Ready at the current reveal. */
+  ready: string[] };
 
 /**
  * The only path from stored cards to a viewer. Everyone sees all cards at the reveal. Before it, only a player still
@@ -29,10 +31,18 @@ function publicMatch(match: Match, viewer: Player | undefined) {
   return {
     phase, round, stage, starter, actor, turn, deadline, topBet, chipUnit, result,
     pot: result ? result.pots.reduce((sum, pot) => sum + (pot.returned ? 0 : pot.amount), 0) : potOf(match),
-    shared: match.shared.map(card => match.sharedOpen ? card : null),
+    shared: match.shared.map((card, index) => index < match.opened ? card : null),
     players: match.players.map(player => publicPlayer(match, player, viewer)),
     ranking: phase === 'finished' ? rankingOf(match) : null,
   };
+}
+
+/** The seats whose Ready ends the reveal early: people and agents who played this round, or everyone once only bots are left. */
+export function awaited({ match, seats }: Pick<RoomModel, 'match' | 'seats'>): string[] {
+  if (match?.phase !== 'reveal') return [];
+  const people = seats.filter(seat => seat.kind !== 'bot').map(seat => seat.id);
+  const playing = people.filter(id => match.players.some(player => player.id === id && player.card !== null));
+  return playing.length ? playing : people;
 }
 
 export function project(room: RoomModel, access: Access) {
@@ -43,6 +53,8 @@ export function project(room: RoomModel, access: Access) {
     code: room.code, role: access.role, host: access.host, revision: room.revision, allowAgents: room.allowAgents,
     seats: room.seats, settings: room.settings, seatId: access.seatId ?? null,
     match: match && publicMatch(match, viewer),
+    /** Who has tapped Ready at the reveal, and whose Ready is needed to go on early. */
+    ready: room.ready, awaited: awaited(room),
     /** Set only on your turn. */
     options,
   };

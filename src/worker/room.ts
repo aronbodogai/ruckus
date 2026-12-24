@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { applyEvent, optionsFor, rankingOf, refuseMove, startMatch, type GameEvent, type Move, type Replay } from '../engine/game';
 import { defaultSettings, maxSeats, minSeats, type Settings } from '../engine/settings';
 import { botDelay, botMove, botNames } from '../shared/bot';
-import { project, type RoomModel, type Seat } from '../shared/projection';
+import { awaited, project, type RoomModel, type Seat } from '../shared/projection';
 import { clientMessage, type Access, type Ack, type Action, type Admission, type ErrorCode, type Failure, type Role,
   type Snapshot } from '../shared/protocol';
 import { failure, hash, issueToken, lobbyIdleMs, pairMs, resultIdleMs, secureNumber } from './security';
@@ -24,7 +24,12 @@ export class Room extends DurableObject<Env> {
 
   private read(): StoredRoom | null {
     const row = this.ctx.storage.sql.exec<{ value: string }>('SELECT value FROM snapshot WHERE id = 1').toArray()[0];
-    return row ? JSON.parse(row.value) as StoredRoom : null;
+    if (!row) return null;
+    const room = JSON.parse(row.value) as StoredRoom;
+    room.ready ??= [];
+    // A game from before Community cards got its French deck cannot go on. Its players return to the lobby.
+    if (room.match && room.match.opened === undefined) room.match = null;
+    return room;
   }
 
   private save(room: StoredRoom, event?: GameEvent) {
@@ -59,7 +64,7 @@ export class Room extends DurableObject<Env> {
     if (this.read()) return null;
     const seat = name ? { id: crypto.randomUUID(), name, kind } : undefined;
     const access: Access = seat ? { role: 'player', host: true, seatId: seat.id } : { role: 'host', host: true };
-    const room: StoredRoom = { code, ownerKey, allowAgents, settings: defaultSettings, seats: seat ? [seat] : [], match: null,
+    const room: StoredRoom = { code, ownerKey, allowAgents, settings: defaultSettings, seats: seat ? [seat] : [], match: null, ready: [],
       revision: 1, access: { [key]: access }, sequences: {}, expires: Date.now() + lobbyIdleMs };
     this.save(room);
     await this.schedule(room);
@@ -139,6 +144,7 @@ export class Room extends DurableObject<Env> {
   private async record(room: StoredRoom, event: GameEvent, except?: WebSocket) {
     const { phase } = room.match!;
     room.match = applyEvent(room.match!, event);
+    room.ready = [];
     room.revision++;
     if (room.match.phase === 'finished') room.expires = event.at + resultIdleMs;
     this.save(room, event);
@@ -236,6 +242,22 @@ export class Room extends DurableObject<Env> {
       return reply();
     }
 
+    if (action.type === 'ready') {
+      if (!access.seatId) return refuse('UNAUTHORIZED');
+      const needed = awaited(room);
+      if (match?.round !== action.round || !needed.includes(access.seatId)) return refuse('WRONG_PHASE');
+      room.sequences[key] = action.seq;
+      if (!room.ready.includes(access.seatId)) room.ready.push(access.seatId);
+      if (needed.every(id => room.ready.includes(id))) {
+        await this.record(room, { at: now, type: 'tick' }, socket);
+      } else {
+        room.revision++;
+        this.save(room);
+        this.broadcast(room, socket);
+      }
+      return reply();
+    }
+
     if (!access.host) return refuse('UNAUTHORIZED');
     switch (action.type) {
       case 'export_game': {
@@ -317,7 +339,7 @@ export class Room extends DurableObject<Env> {
     if (match?.phase !== 'finished') return null;
     const events = this.ctx.storage.sql.exec<{ value: string }>('SELECT value FROM events ORDER BY id').toArray()
       .map(row => JSON.parse(row.value) as GameEvent);
-    return { version: 1, seats: room.seats.map(({ id, name }) => ({ id, name })), settings: match.settings, seed: match.seed,
+    return { version: 2, seats: room.seats.map(({ id, name }) => ({ id, name })), settings: match.settings, seed: match.seed,
       startedAt: match.startedAt, events, ranking: rankingOf(match) };
   }
 

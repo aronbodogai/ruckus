@@ -93,7 +93,7 @@ describe('room runtime', () => {
     expect(cards(watcher.view())).toEqual([null, null, null]);
 
     let steps = 0;
-    while (host.view().match!.phase !== 'finished' && steps++ < 80) {
+    while (host.view().match!.phase !== 'finished' && steps++ < 160) {
       const { match } = host.view();
       if (match!.phase !== 'betting') { await timeout(room); continue; }
       const actorPeer = players.get(match!.actor!)!;
@@ -129,7 +129,9 @@ describe('room runtime', () => {
         expect(JSON.stringify(frame)).not.toMatch(/"seed"|token|sequences/);
         if (frame.type === 'error' || !frame.view.match || ['reveal', 'finished'].includes(frame.view.match.phase)) continue;
         for (const player of frame.view.match.players) if (id === null || player.id === id) expect(player.card).toBeNull();
-        if (!frame.view.match.shared.every(card => card === null)) expect(frame.view.match.stage === 2 || frame.view.match.phase === 'shared').toBe(true);
+        const { shared, stage, phase } = frame.view.match;
+        // No shared card is sent before it opens on the table.
+        expect(shared.filter(card => card !== null)).toHaveLength([0, 3, 4, 5][phase === 'shared' ? stage : stage - 1]!);
       }
     }
     const exported = await host.raw({ type: 'export_game', seq: Date.now() * 20 } as object);
@@ -140,12 +142,12 @@ describe('room runtime', () => {
     for (const peer of all) peer.ws.close();
   });
 
-  it('keeps a folded 10 secret until the reveal and folds or checks for an offline phone', async () => {
-    const { room, players, host, watcher, all, ids } = await seatTable(['Ada', 'Ben', 'Cleo']);
+  it.each([['classic', 10], ['community', 141]] as const)('keeps the costly fold secret until the reveal in %s, and folds or checks for an offline phone', async (mode, costly) => {
+    const { room, players, host, watcher, all, ids } = await seatTable(['Ada', 'Ben', 'Cleo'], { mode });
     await host.send({ type: 'start' });
     await editMatch(room, match => {
       match.starter = ids[1]!;
-      [4, 10, 7].forEach((card, index) => { match.players[index]!.card = card; });
+      (mode === 'classic' ? [4, costly, 7] : [40, costly, 70]).forEach((card, index) => { match.players[index]!.card = card; });
     });
     await timeout(room);
     const ben = players.get(ids[1]!)!;
@@ -160,10 +162,12 @@ describe('room runtime', () => {
     await host.send({ type: 'call', turn: watcher.view().match!.turn });
     await pause();
     await timeout(room);
+    // In Community cards the others still check through the flop, turn and river.
+    for (let step = 0; step < 12 && watcher.view().match!.phase !== 'reveal'; step++) await timeout(room);
     const reveal = watcher.view().match!;
     expect(reveal).toMatchObject({ phase: 'reveal', result: { penalties: [{ id: ids[1], amount: 10 }] } });
     expect(reveal.players[1]!.last).toMatchObject({ type: 'fold', timedOut: true });
-    expect(reveal.players[1]).toMatchObject({ chips: 19, card: 10 });
+    expect(reveal.players[1]).toMatchObject({ chips: 19, card: costly });
     for (const frame of [...watcher.frames.slice(seen, -1), ...ben.frames.slice(before)]) {
       if (frame.type === 'error') continue;
       expect(frame.view.match!.players[1]!.card).toBeNull();
@@ -206,6 +210,34 @@ describe('room runtime', () => {
     expect(await tool('join_room', { room, name: 'Robot' }, actor)).toMatchObject({ code: 'AGENTS_DISABLED' });
     expect(await host.send({ type: 'remove_seat', seatId: ids[0] })).toMatchObject({ view: { role: 'host', host: true, seatId: null, seats: [] } });
     for (const peer of [...all, first, second]) peer.ws.close();
+  });
+
+  it('ends the reveal at once when everyone who played is ready', async () => {
+    const { room, host, players, ids, all, watcher } = await seatTable(['Ada', 'Ben']);
+    await host.send({ type: 'add_bot' });
+    await host.send({ type: 'start' });
+    const [ada, ben] = ids.map(id => players.get(id)!) as [Peer, Peer];
+    expect(await ada.send({ type: 'ready', round: 1 })).toMatchObject({ code: 'WRONG_PHASE' });
+    await editMatch(room, match => { match.starter = ids[0]!; });
+    for (let step = 0; step < 20 && host.view().match!.phase !== 'reveal'; step++) await timeout(room);
+    expect(host.view()).toMatchObject({ match: { phase: 'reveal' }, ready: [], awaited: ids });
+    expect(await watcher.send({ type: 'ready', round: 1 })).toMatchObject({ code: 'UNAUTHORIZED' });
+    expect(await ada.send({ type: 'ready', round: 2 })).toMatchObject({ code: 'WRONG_PHASE' });
+    for (let tap = 0; tap < 2; tap++) expect(await ada.send({ type: 'ready', round: 1 })).toMatchObject({ view: { ready: [ids[0]], match: { phase: 'reveal' } } });
+    await pause();
+    expect(watcher.view().ready).toEqual([ids[0]]);
+    expect(await ben.send({ type: 'ready', round: 1 })).toMatchObject({ view: { ready: [], match: { phase: 'deal', round: 2 } } });
+    await pause();
+    expect(watcher.view().match).toMatchObject({ phase: 'deal', round: 2 });
+    for (const peer of [...all, watcher]) peer.ws.close();
+  });
+
+  it('returns a game stored under the old Community cards rules to the lobby', async () => {
+    const { room, host, all } = await seatTable(['Ada', 'Ben']);
+    await host.send({ type: 'start' });
+    await editMatch(room, match => { delete (match as Partial<Match>).opened; });
+    expect(await host.send({ type: 'start' })).toMatchObject({ type: 'ack', view: { match: { round: 1 } } });
+    for (const peer of all) peer.ws.close();
   });
 
   it('fills the table with bots that move by themselves and can be removed', async () => {
@@ -320,6 +352,7 @@ describe('agent tools', () => {
         "call room token turn",
         "raise room token turn by",
         "fold room token turn",
+        "ready room token round",
         "start_game room token",
         "remove_seat room token seatId",
         "add_bot room token",

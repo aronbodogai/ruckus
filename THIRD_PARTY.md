@@ -239,6 +239,7 @@ The table covers npm packages in the pinned lockfile, including development and 
 | js-tokens@10.0.3 | MIT |
 | json-schema-traverse@1.0.0 | MIT |
 | json-schema-typed@8.0.2 | BSD-2-Clause |
+| jsqr@1.4.0 | Apache-2.0 |
 | kleur@4.1.5 | MIT |
 | lightningcss-android-arm64@1.33.0 | MPL-2.0 |
 | lightningcss-darwin-arm64@1.33.0 | MPL-2.0 |

@@ -2,7 +2,9 @@ import { z } from 'zod';
 
 export const minSeats = 2;
 export const maxSeats = 8;
-export const foldTenPenalty = 10;
+export const foldPenalty = 10;
+/** How many shared cards are open in each betting round of Community cards: none, flop, turn and river. */
+export const openByStage = [0, 3, 4, 5] as const;
 export const maxGameMs = 4 * 3_600_000;
 export const dealMs = 3000;
 export const sharedMs = 3000;

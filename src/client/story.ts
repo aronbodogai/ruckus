@@ -1,8 +1,17 @@
+import type { LastMove } from '../engine/game';
+import { ace } from '../engine/cards';
 import type { MatchView, PlayerView, View } from '../shared/projection';
 import { chips, list, text } from './text';
 
 /** Turns the public state into the short lines that the TV and phones show. */
 export const nameIn = (view: View) => (id: string) => view.seats.find(seat => seat.id === id)?.name ?? '';
+
+export function statusFor(last: LastMove): string {
+  if (last.allIn) return text('st_allIn');
+  if (last.type === 'fold') return text(last.timedOut ? 'st_timeFold' : 'st_fold');
+  if (last.type === 'check') return text(last.timedOut ? 'st_timeCheck' : 'st_check');
+  return text(last.type === 'call' ? 'st_call' : 'st_raise', { count: last.amount });
+}
 
 export function statusOf(match: MatchView, player: PlayerView): string {
   const { result, phase } = match;
@@ -19,10 +28,7 @@ export function statusOf(match: MatchView, player: PlayerView): string {
   if (player.allIn) return text('st_allIn');
   if (phase === 'deal' && player.cameBack) return text('st_back', { count: player.chips });
   const { last } = player;
-  if (!last) return text('st_in');
-  if (last.type === 'fold') return text(last.timedOut ? 'st_timeFold' : 'st_fold');
-  if (last.type === 'check') return text(last.timedOut ? 'st_timeCheck' : 'st_check');
-  return text(last.type === 'call' ? 'st_call' : 'st_raise', { count: last.amount });
+  return last ? statusFor(last) : text('st_in');
 }
 
 export function revealStory(view: View, match: MatchView): { headline: string; lines: string[] } {
@@ -32,11 +38,12 @@ export function revealStory(view: View, match: MatchView): { headline: string; l
   const main = result.pots[0]!;
   const headline = main.winners.length > 1 ? text('split', { names: list(main.winners.map(name)), count: main.amount }) :
     text('wins', { name: name(main.winners[0]!), count: result.won.find(item => item.id === main.winners[0])!.amount });
-  const lines = result.penalties.map(item => text('penalty', { name: name(item.id), count: item.amount }));
+  const lines = result.penalties.map(item => text(match.shared.length ? 'penaltyAce' : 'penalty', { name: name(item.id), count: item.amount }));
   if (result.uncontested) lines.push(text('everyoneFolded'));
   else if (match.shared.length && main.winners.length === 1) {
-    const kind = result.hands.find(item => item.id === main.winners[0])!.hand.kind;
-    lines.push(text('hand_' + kind as 'hand_run', { name: name(main.winners[0]!) }));
+    const { kind, score } = result.hands.find(item => item.id === main.winners[0])!.hand;
+    const royal = kind === 'straightFlush' && score[1] === ace;
+    lines.push(text(royal ? 'hand_royal' : 'hand_' + kind as 'hand_high', { name: name(main.winners[0]!) }));
   }
   for (const pot of result.pots.slice(1)) {
     if (pot.returned || pot.winners.every(id => main.winners.includes(id))) continue;

@@ -122,6 +122,12 @@ test('plays a whole game on three phones and a paired TV, with a reload, a dropp
       await Promise.all([accessible(tv.page), accessible(host.page)]);
       await shot(tv.page, 'tv-reveal');
       await shot(host.page, 'phone-reveal');
+      // The reveal lasts 10 seconds, unless everyone is ready.
+      for (const [index, { page }] of phones.entries()) {
+        await expect(tv.page.locator('.tv-ready')).toContainText(index + ' of 3 ready');
+        await page.getByRole('button', { name: 'Ready', exact: true }).click();
+      }
+      await expect(tv.page.getByText('Round 2 of 2')).toBeVisible({ timeout: 1500 });
     }
     const active = await Promise.all(phones.map(peer => peer.page.locator('.controls .light').isEnabled({ timeout: 200 }).catch(() => false)));
     const peer = phones[active.indexOf(true)];
@@ -136,7 +142,12 @@ test('plays a whole game on three phones and a paired TV, with a reload, a dropp
       await shot(peer.page, 'phone-turn');
       await shot(tv.page, 'tv-turn');
       await peer.page.getByRole('button', { name: 'Raise by 2' }).click();
-      await expect(tv.page.getByText('Raised 2', { exact: true })).toBeVisible();
+      // The move rises from the player's card and the chips fly to the pot.
+      await expect(tv.page.locator('.move-label.raise')).toHaveText('Raised 2');
+      await expect(tv.page.locator('.moves .chip').first()).toBeAttached();
+      await shot(tv.page, 'tv-raise');
+      await expect(tv.page.locator('.tv-seats').getByText('Raised 2', { exact: true })).toBeVisible();
+      await expect(tv.page.locator('.moves > *')).toHaveCount(0);
       await shot(peer.page, 'phone-waiting');
       continue;
     }
@@ -226,6 +237,50 @@ test('connects a TV before there is a room, and plays with bots only', async ({ 
   }
 });
 
+test('connects a TV with the camera button, and says so when the camera is blocked', async ({ browser, baseURL }) => {
+  const tv = await open(browser, baseURL!, 1280, 720);
+  const phone = await open(browser, baseURL!, 390, 844);
+  await waitingTv(tv.page);
+  // The phone's camera sees what is really on the TV.
+  const picture = 'data:image/png;base64,' + (await tv.page.screenshot()).toString('base64');
+  await phone.page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const shown = (window as { shown?: string }).shown;
+      if (!shown) throw new DOMException('blocked', 'NotAllowedError');
+      const image = new Image();
+      image.src = shown;
+      await image.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 });
+      setInterval(() => canvas.getContext('2d')!.drawImage(image, 0, 0), 50);
+      return canvas.captureStream(20);
+    };
+  });
+  await phone.page.goto('/');
+  await phone.page.locator('.options').getByRole('button', { name: 'Create a room' }).click();
+  await phone.page.getByLabel('Your name').fill('Ada');
+  await phone.page.locator('form .main').click();
+  await readRules(phone.page);
+  const connect = phone.page.getByRole('button', { name: 'Connect a TV' });
+  await connect.click();
+  await expect(phone.page.locator('.pair-code')).toBeVisible();
+  await shot(phone.page, 'phone-connect-tv');
+  await accessible(phone.page);
+  await phone.page.getByRole('button', { name: 'Open camera' }).click();
+  await expect(phone.page.getByText('The camera did not open.', { exact: false })).toBeVisible();
+  await phone.page.keyboard.press('Escape');
+  await phone.page.evaluate(value => { (window as { shown?: string }).shown = value; }, picture);
+  await connect.click();
+  await phone.page.getByRole('button', { name: 'Open camera' }).click();
+  await expect(phone.page.getByText('The TV is connected.')).toBeVisible();
+  await expect(phone.page.getByRole('dialog')).toBeHidden();
+  await expect(tv.page.getByText('Ada')).toBeVisible();
+  for (const { page, failures, outside } of [tv, phone]) {
+    expect(failures).toEqual([]);
+    expect(outside).toEqual([]);
+    await page.context().close();
+  }
+});
+
 test('fits eight players on the smallest phone, a short laptop and the TV', async ({ browser, baseURL, request }) => {
   const seats = [await admit(request, 'rooms', { name: 'Maximilian-Áron' })];
   const { room } = seats[0]!;
@@ -247,6 +302,8 @@ test('fits eight players on the smallest phone, a short laptop and the TV', asyn
   const tv = await session(pair, 1920, 1080);
   await expect(tv.getByText('Hugó')).toBeVisible();
   await shot(tv, 'tv-lobby-eight');
+  // Community cards needs the most room.
+  await host.getByRole('button', { name: 'Community cards' }).click();
   await host.getByRole('button', { name: 'Start with 8 players' }).click();
   await expect(tv.locator('.tv-seats li')).toHaveCount(8);
 
@@ -272,7 +329,8 @@ test('fits eight players on the smallest phone, a short laptop and the TV', asyn
   await phone.getByRole('button', { name: 'Check' }).click();
   for (const name of ['Fold', 'Check', 'Raise by 1']) await expect(laptop.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
   expect(await laptop.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
-  await expect(laptop.locator('.seats .stack').first()).toHaveJSProperty('clientHeight', 30);
+  // Smaller than in Classic, where it is 30, but never squeezed further.
+  await expect(laptop.locator('.seats .stack').first()).toHaveJSProperty('clientHeight', 22);
   await shot(laptop, 'laptop-eight');
   // Nothing on the TV is cut off.
   expect(await tv.evaluate(() => [...document.querySelectorAll('.tv-stage *')].filter(item => {
@@ -308,7 +366,7 @@ test('explains the rules in six captioned scenes, still with reduced motion, and
   await page.waitForTimeout(500);
   expect(await progress()).toBe(paused);
   await dialog.getByRole('button', { name: 'Read' }).click();
-  await expect(dialog.getByText('If you fold and your card was a 10', { exact: false })).toBeVisible();
+  await expect(dialog.getByText('if you fold and your card was a 10', { exact: false })).toBeVisible();
   await accessible(page);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

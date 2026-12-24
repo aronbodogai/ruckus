@@ -201,7 +201,7 @@ Added by the game rules; not in the baseline.
 | ID | Requirement | Target | Check |
 | --- | --- | --- | --- |
 | NFR-GAME-1 | Chips balance | The total number of chips never changes, except for comeback stacks; it balances in 1,000 simulated games per mode, including side pots and odd chips | Seeded simulation in the engine tests |
-| NFR-GAME-2 | A folded 10 stays secret | Before the reveal, nothing sent to the player who folded, the TV or spectators shows that the card was a 10 or that a penalty is due | Leak test that folds a 10 and scans every frame and MCP response until the reveal |
+| NFR-GAME-2 | A folded 10 or ace stays secret | Before the reveal, nothing sent to the player who folded, the TV or spectators shows that the card was a 10 (Classic) or an ace (Community cards), or that a penalty is due | Leak test that folds the card and scans every frame and MCP response until the reveal |
 | NFR-GAME-3 | Turn timeout | When the timer ends the server checks if it can and folds if it cannot, also for an offline phone | Durable Object alarm test with the player disconnected |
 | NFR-GAME-4 | Pace | A Classic round with 4 players takes about a minute; opening the lobby to the first deal takes under 2 minutes | Stopwatch in a playtest with people |
 

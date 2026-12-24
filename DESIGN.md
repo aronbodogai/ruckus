@@ -29,19 +29,22 @@ Radii: 10 px controls, 16 px panels, 24 px full sections. Spacing on a 4 px grid
 - At most two font weights per screen; tabular numerals for scores and timers.
 - Every player has a chip stack by their name on the TV and on phones, with the exact number beside or below it. The pot has a yellow stack.
 - All stacks use one scale, so they can be compared at a glance. A drawn chip is worth the total chips in play divided by 60, rounded up, so a table never shows many more than 60. The scale only changes between rounds. Part of a chip draws as a whole one; zero chips draws nothing. Columns are 10 high.
+- French cards show the rank above a drawn suit. Hearts and diamonds are red, and the suit's shape tells them apart without colour.
+- A move is a label that rises from the player's card for 1.5 seconds: yellow for a raise or call, white for a check, dark for a fold. Chips fly from the player's stack to the pot; a folded card turns over and leaves towards it.
 - State (phase, connection, winner, up/down) always has text or an arrow, not colour alone.
 - Touch targets ≥ 44 px; usable at 360 px; TV mode enlarges scores for 3 m reading.
-- Respect `prefers-reduced-motion`.
+- Respect `prefers-reduced-motion`: the label of a move appears without movement, and no chips or cards fly.
 - Favicon: transparent background, legible on light and dark tabs.
 
 ## Screens
 
 - **Home:** premise, limits, create or join.
-- **Lobby:** room code centred; host reveals invite link + QR, pairs a TV, adds bots, changes the settings, starts.
+- **Lobby:** room code centred; host reveals invite link + QR, pairs a TV (camera button first), adds bots, changes the settings, starts.
 - **How to Play:** open on entering the room and keep reachable in the lobby and during play. Show written rules and, when enabled, captioned scenes that animate a worked round. See `NARRATION.md` for the scene plan and audio.
 - **Phone, your turn:** everyone else's cards, own card as a dashed question mark, pot, own chips, amount to call, raise stepper up to the cap, fold, and check or call.
-- **Phone, waiting:** the same cards, disabled buttons, whose turn it is, and the reminder to tilt the phone away. Community cards mode adds the two shared cards.
+- **Phone, waiting:** the same cards, disabled buttons, whose turn it is, and the reminder to tilt the phone away. Community cards mode adds the five shared cards.
 - **TV, betting:** pot, whose turn, timer, and every seat in table order with a face-down card, chips and last action. Community cards mode adds the shared cards.
-- **TV, reveal:** all cards flip at once; winner, folded cards and any fold-a-10 penalty are called out.
+- **TV, reveal:** all cards flip at once; winner, folded cards and any penalty for a folded 10 or ace are called out, with how many are ready.
+- **Phone, reveal:** the result and a Ready button.
 - **Results:** ranking, tie-breaks explained, export for the host.
 - **TV (`/tv`):** a large QR code that the host's phone scans, with the code form beside it, then the public board.
