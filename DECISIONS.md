@@ -45,6 +45,12 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 
 - Public repository on GitHub with a protected `main` (owner's call, 2026-12-24): changes need a pull request, and the `quality` and `secrets` checks must pass. `secrets` scans every commit with TruffleHog (owner's request); `quality` scans the current files. No approving review is required, because the owner works alone (agent, same as the owner's other games).
 
+## Publishing
+
+- Published at `https://ruckus.aroncreates.com` with a tile on the projects page of `aroncreates.com` (owner's call, 2026-12-24). NFR-ENV-9 (project tile) copied from template `main`.
+- Published before two stage 2 parts exist (agent): `/mcp` refuses every call online until the Cloudflare Access login is built (NFR-MCP-8), so agents play only on a development computer, and there are no problem reports yet (NFR-REP-1 to 8). Both stay open requirements.
+- The first version is deployed with `npm run deploy` from `main`. Automatic deployment from `main` needs the owner to connect the repository in Cloudflare Workers Builds.
+
 ## Inherited from the template (2026-12-03)
 
 Platform defaults carried over from Mystery Stock Market and Time Budget. They hold unless `GAME_RULES.md` or a later decision says otherwise.

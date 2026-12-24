@@ -101,6 +101,6 @@
     "hand_run": "{name} has a run.", "hand_pair": "{name} has a pair.", "hand_high": "{name} has the best high card.", "nextRound": "Next round in {count}", "finalSoon": "Final result in {count}",
     "finalAfter": "Final result, {count} rounds", "finalAfterOne": "Final result, 1 round", "winsGame": "{name} wins", "sharedWin": "{names} share the win", "chipsAtEnd": "{count} chips at the end",
     "rematchTv": "The host can start a rematch from their phone.", "rematch": "Rematch", "export": "Download replay", "place": "Place {place}",
-    "connecting": "Connecting", "reconnecting": "Reconnecting", "closed": "Disconnected", "version": "Version {version}"
+    "connecting": "Connecting", "reconnecting": "Reconnecting", "closed": "Disconnected", "version": "Version {version}", "source": "Source code on GitHub"
   }
 }

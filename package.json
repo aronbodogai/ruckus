@@ -17,6 +17,7 @@
     "game-local": "node scripts/game-local.mjs",
     "dev": "vite",
     "build": "vite build",
+    "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
