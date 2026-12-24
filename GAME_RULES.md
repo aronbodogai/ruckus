@@ -47,10 +47,11 @@ The host sets these in the lobby, and they lock when the game starts. The host c
 | Starting chips | 10 to 200 | 30 |
 | Ante | 1 to 10 chips | 1 |
 | Raise cap | Smallest stack, Fixed amount, No limit | Smallest stack |
+| Fixed raise cap | 1 to 50 chips, only when the raise cap is Fixed amount | 5 |
 | Turn timer | 10 to 60 seconds | 20 |
 | Comeback stack | 0 to 30 chips, fixed rounds only | 10 |
 
-"Smallest stack" means the smallest stack among players still in who have chips left. All-in players are ignored, otherwise the cap would be zero.
+"Smallest stack" means the smallest stack among players still in who have chips left. All-in players are ignored, otherwise the cap would be zero. "No limit" removes the cap: a player can raise up to all their chips.
 
 The fold-a-10 penalty is fixed at 10 chips and is not a setting.
 
@@ -139,7 +140,6 @@ Real money or anything that can be cashed out; computer-controlled players; remo
 
 ## 9. Open questions
 
-- Raise cap "Fixed amount": how many chips, and does the host choose it? The settings table has no value for it.
 - Does the raise cap limit each raise, or the total a player can add in a betting round? What is the smallest raise?
 - Who acts first in round 1, and in the second betting round of Community cards?
 - May spectators and eliminated players see the cards before the reveal? They could tell a player.
