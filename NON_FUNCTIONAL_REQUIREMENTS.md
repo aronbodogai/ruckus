@@ -16,8 +16,8 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 
 | ID | Requirement | Target | Check |
 | --- | --- | --- | --- |
-| NFR-PERF-1 † | Action round trip from phone to every connected screen | p95 ≤ 500 ms on local Wi-Fi with 8 seats | Timestamped log over a full-room game with scripted players |
-| NFR-PERF-2 † | Action and round resolution (engine settle + broadcast) | ≤ 100 ms server time with 8 seats | Timer around the settle path in a Vitest run |
+| NFR-PERF-1 | Action round trip from phone to every connected screen | p95 ≤ 500 ms on local Wi-Fi with 8 seats | Timestamped log over a full-room bot game |
+| NFR-PERF-2 | Round resolution (bots act + engine settle + broadcast) | ≤ 100 ms server time with 8 seats | Timer around the settle path in a Vitest run |
 | NFR-PERF-3 | First load of the SPA on a phone over LAN | Interactive in ≤ 3 s and JS around 300 KB gzip, as guides; anything slower shows a loading indicator | `vite build` size report; phone stopwatch |
 | NFR-PERF-4 | Animations and timers | 60 fps on a mid-range phone; honour `prefers-reduced-motion` | Browser performance panel with both motion settings |
 | NFR-PERF-5 | English narration starts after pressing Play | First clip starts in ≤ 500 ms on local Wi-Fi. Each clip is ≤ 250 KB. | Check file sizes and time a cold start on a phone. |
@@ -27,10 +27,10 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 
 | ID | Requirement | Target | Check |
 | --- | --- | --- | --- |
-| NFR-CAP-1 † | Performance at the largest room | All NFR-PERF targets met with 8 seats, 8 spectators and 1 TVs connected | Full-room game with scripted players plus spectator and TV tabs |
-| NFR-CAP-2 † | Concurrent rooms on one dev machine | ≥ 5 rooms playing at once without NFR-PERF-1 slipping | Load script with scripted players opening 5 rooms |
+| NFR-CAP-1 | Performance at the largest room | All NFR-PERF targets met with 8 seats, 8 spectators and 1 TVs connected | Full-room bot game with spectator and TV tabs |
+| NFR-CAP-2 | Concurrent rooms on one dev machine | ≥ 5 rooms playing at once without NFR-PERF-1 slipping | Bot-only load script opening 5 rooms |
 | NFR-CAP-3 | Seat counts | 2–8 seats work on phone, PC and TV layouts | Roster and standings at min, mid and max seats |
-| NFR-CAP-4 † | Stored state per room | ≤ 1 MB (snapshot + action log) for a full game at max seats | Durable Object storage size after a 30-round game with 8 scripted players |
+| NFR-CAP-4 | Stored state per room | ≤ 1 MB (snapshot + action log) for a full game at max seats | Durable Object storage size after a bot game |
 | NFR-CAP-5 † | Game length cap | Fixed rounds ends after the host's 1 to 30 rounds (default 10); Elimination has no round limit; every game ends after 4 hours; idle lobbies close after 30 minutes | Engine and Durable Object alarm tests |
 
 ## Reliability, recovery and determinism
@@ -73,6 +73,7 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 | NFR-UX-7 | Favicon | Transparent background, legible on light and dark tabs; 16, 32 and 48 px | Inspect the served icon on both surfaces |
 | NFR-UX-8 | Animated How to Play walkthrough | Use short, captioned, in-app scenes to demonstrate the first action, a worked round, and how the game ends and scores. Show what changes on screen as the player acts. | Review the scenes against `GAME_RULES.md` and watch a complete walkthrough at phone width. |
 | NFR-UX-9 | Walkthrough playback | Start paused. Provide keyboard-accessible play, pause, replay and scene selection. Let players mute narration. Stop playback on close. Under `prefers-reduced-motion`, use static scene states with the same captions and controls. | Exercise playback, scene changes and close by keyboard. Repeat with reduced motion enabled. |
+| NFR-UX-13 | TV joins by scanning | An unconnected TV shows a large QR code. Scanning it with the camera of the host's phone is all it takes: the TV joins the host's room by itself, with nothing to type. If the phone has no room yet, the TV joins the room it creates next. A typed code is only a fallback. The QR code never contains a credential | Browser test that opens the scanned link on the host's phone; one scan with a real phone camera |
 
 ## Localization
 
@@ -114,7 +115,7 @@ An AI agent can play a whole game with no browser, under the same rules and info
 | ID | Requirement | Target | Check |
 | --- | --- | --- | --- |
 | NFR-MCP-1 | MCP server | Streamable HTTP at `/mcp` on the same Worker | MCP Inspector lists the tools |
-| NFR-MCP-2 † | Full game, headless | Every player and host action has a tool, including reading the rules | Scripted MCP clients play a full game in every seat |
+| NFR-MCP-2 | Full game, headless | Every player and host action has a tool, including reading the rules | Scripted MCP client plays a full game with bots |
 | NFR-MCP-3 | Same rules, same limits | Same engine and per-viewer projection as the WebSocket | Leak test over MCP responses |
 | NFR-MCP-4 | Waiting without a socket | `wait_for_change` returns on a visible change or within 30 s | Agent completes a round with only waits and actions |
 | NFR-MCP-5 | One schema | Tool inputs/outputs derive from the zod protocol; codes + params plus localized text; errors say how to recover | Schema snapshot test |
@@ -164,6 +165,7 @@ Each game records in `DECISIONS.md`: whether a person approves a qualified repor
 
 - Coverage floors: engine ≥ 90% lines; viewer projection 100% branches.
 - End-to-end: one scripted game with a host, two players and a TV; every WebSocket frame scanned.
+- Balance: 3 seeded bot games per rule set at full capacity complete without a degenerate outcome.
 
 ## Definition of done
 
@@ -185,7 +187,7 @@ Each game records in `DECISIONS.md`: whether a person approves a qualified repor
 
 1. Open the LAN address on a phone and create a room.
 2. Scan the QR code on a second phone and join.
-3. Pair a TV and check it is readable from 3 m.
+3. Pair a TV by scanning its QR code and check it is readable from 3 m.
 4. Dismiss the rules gate; written rules stay reachable.
 5. Play three rounds with at least 2 seats.
 6. Lock a phone or drop Wi-Fi, reconnect, resume the same seat.
@@ -209,13 +211,7 @@ Rows marked † differ from the baseline.
 
 | ID | Change | Reason |
 | --- | --- | --- |
-| NFR-PERF-1 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
-| NFR-PERF-2 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
-| NFR-CAP-1 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
-| NFR-CAP-2 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
-| NFR-CAP-4 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
 | NFR-CAP-5 | Changed | GAME_RULES §3: the host picks the number of rounds, and Elimination has no round limit |
-| NFR-MCP-2 | Changed | GAME_RULES §2: no computer-controlled players, so tests use scripted players |
 | NFR-L10N-3 | Dropped | GAME_RULES §6: English only |
 | NFR-L10N-6 | Dropped | GAME_RULES §6: English only |
 | NFR-UX-3 | Changed | GAME_RULES §6: the owner's mockups have one theme |

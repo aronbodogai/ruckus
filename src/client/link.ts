@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { credentials, type Ack, type Action, type Admission, type Credentials, type ErrorCode,
+import { credentials, type ScreenMessage, type Ack, type Action, type Admission, type Credentials, type ErrorCode,
   type Role, type ServerMessage, type Snapshot } from '../shared/protocol';
 
 export type Session = Credentials & { role: Role };
@@ -53,6 +53,49 @@ export async function admit(path: 'rooms' | 'join' | 'watch' | 'pair', data: obj
   } catch (error) {
     throw error instanceof RoomError ? error : new RoomError('CONNECTION_LOST');
   }
+}
+
+const screenKey = 'ruckus:screen';
+/** Remembers the TV this phone scanned until the host's room is open, also while they create one. */
+export const keepScreen = (id: string) => sessionStorage.setItem(screenKey, id);
+export const scannedScreen = () => sessionStorage.getItem(screenKey);
+export const forgetScreen = () => sessionStorage.removeItem(screenKey);
+
+/** Waits as an unconnected TV. Returns the name to show as a QR code, or an empty text while offline. */
+export function useWaitingScreen(): string {
+  const [id, setId] = useState('');
+  useEffect(() => {
+    let socket: WebSocket;
+    let timer: ReturnType<typeof setTimeout>;
+    let stop = false;
+    let backoff = 1000;
+    function connect() {
+      socket = new WebSocket(new URL('/api/screen', location.href.replace(/^http/, 'ws')));
+      socket.onmessage = event => {
+        const message = JSON.parse(String(event.data)) as ScreenMessage;
+        if (message.type === 'screen') {
+          backoff = 1000;
+          return setId(message.id);
+        }
+        stop = true;
+        saveSession(message.admission);
+        location.assign(roomHref(message.admission.room, 'tv'));
+      };
+      socket.onclose = () => {
+        if (stop) return;
+        setId('');
+        timer = setTimeout(connect, backoff);
+        backoff = Math.min(backoff * 2, 30_000);
+      };
+    }
+    connect();
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+      socket.close();
+    };
+  }, []);
+  return id;
 }
 
 function sequence(session: Session) {

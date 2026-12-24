@@ -2,7 +2,8 @@
   "rules": [
     { "title": "The idea", "text": [
       "Everyone gets one card from 1 to 10. You see everybody's card except your own. Bet on whether yours is the best.",
-      "The deck has 20 cards: two of each number. It is shuffled again every round." ] },
+      "The deck has 20 cards: two of each number. It is shuffled again every round.",
+      "The host can fill seats with bots. A bot sees what a person in its seat would see, so it does not know its own card either." ] },
     { "title": "A round", "text": [
       "Everyone pays the ante into the pot and gets a card. Then there is one round of betting, in seat order.",
       "After the betting, all cards flip, including folded ones. The highest card among the players still in takes the pot. Equal cards split it, and an odd chip goes to whoever acts first.",
@@ -11,7 +12,7 @@
     { "title": "Your turn", "text": [
       "Check: stay in for free. You can do this only when there is nothing to call.",
       "Call: match the top bet.",
-      "Raise: match the top bet and add at least 1 chip. The raise cap limits every single raise. With the cap on Smallest stack, you can raise by at most the smallest stack among players who are still in and have chips left, including yours. With Fixed amount, the host sets the most you can add. With No limit, you can bet all you have, and you get back what nobody can match. Nobody can raise when all the others still in are all-in.",
+      "Raise: match the top bet and add at least 1 chip. Everyone else still in with chips left has to answer it, also those who had already called. The raise cap limits every single raise. With the cap on Smallest stack, you can raise by at most the smallest stack among players who are still in and have chips left, including yours. So if someone is down to 1 chip, nobody can raise by more than 1. With Fixed amount, the host sets the most you can add. With No limit, you can bet all you have, and you get back what nobody can match. Nobody can raise when all the others still in are all-in.",
       "Fold: give up the round and what you have put in.",
       "If your time runs out, you check when that is possible and fold when it is not." ] },
     { "title": "Folding a 10", "text": [
@@ -23,7 +24,7 @@
       "After the first betting round, two shared cards open. If at least two players can still bet, there is a second betting round.",
       "Your hand is your card and the two shared cards. A run of three, such as 6-7-8, beats a pair, and a pair beats a high card. A 10 does not wrap round to 1. Between two hands of the same kind, the higher cards decide; if all are equal, the pot is split." ] },
     { "title": "How the game ends", "text": [
-      "Fixed rounds: most chips after the last round wins. If you run out of chips, you come back next round with the comeback stack and pay the ante from it. If the host set that to 0, you are out.",
+      "Fixed rounds: most chips after the last round wins. If you run out of chips, you come back next round with the comeback stack and pay the ante from it. After the last round you stay on 0. If the host set the comeback stack to 0, you are out.",
       "Elimination: when you run out of chips, you are out. The last player with chips wins. There is no round limit. Whoever lasted longer ranks higher.",
       "Players who finish level, or go out in the same round, share the place. Players who are out watch without seeing the cards until each reveal." ] }
   ],
@@ -59,7 +60,7 @@
     "RAISE_TOO_BIG": "That raise is too big. Choose a smaller one.",
     "TOO_FEW_SEATS": "You need at least 2 players to start.",
     "SEAT_MISSING": "That player has already left.",
-    "PAIR_EXPIRED": "That TV code is wrong or has expired. Ask the host for a new one.",
+    "PAIR_EXPIRED": "That TV code is wrong or no longer works. Scan the TV again, or get a new code on the host's phone.",
     "SPECTATORS_FULL": "8 people are already watching this room.",
     "RATE_LIMIT": "Too many tries. Wait a minute and try again.",
     "ROOM_LIMIT": "You already have 3 open rooms. Finish one first.",
@@ -75,11 +76,12 @@
     "name": "Your name", "roomCode": "Room code", "create": "Create a room", "createHint": "Start a new game and invite the table.",
     "join": "Join", "joinTitle": "Join a room", "watch": "Watch only", "hostOnly": "Host without playing", "useTv": "Use this screen as the TV",
     "howTo": "How to Play", "gotIt": "Got it", "close": "Close", "leave": "Leave", "resume": "Back to room {code}",
-    "pairTitle": "Connect this TV", "pairHelp": "On the host's phone, tap Connect a TV and enter the code here.", "tvCode": "TV code", "pair": "Connect",
+    "pairTitle": "Connect this TV", "pairScan": "Scan this with the camera of the host's phone. The TV connects by itself.", "tvQr": "QR code that connects this TV", "pairHelp": "No camera? Tap Connect a TV on the host's phone and enter the code here.", "tvCode": "TV code", "pair": "Connect",
     "lobbyHost": "Set up the game", "lobbyGuest": "You're in, {name}", "lobbyWatch": "Waiting for the game", "waitHost": "The host starts the game.",
-    "players": "Players", "playerCount": "{count} of {max}", "host": "Host", "you": "You", "agent": "AI agent", "removeSeat": "Remove {name}", "nobody": "Nobody has joined yet.",
+    "players": "Players", "playerCount": "{count} of {max}", "host": "Host", "you": "You", "agent": "AI agent", "addBot": "Add a bot", "removeSeat": "Remove {name}", "nobody": "Nobody has joined yet.",
     "invite": "Invite", "inviteHelp": "Scan the code, or open the link and enter {code}.", "inviteQr": "QR code that opens this room", "copy": "Copy link", "copied": "Copied",
-    "connectTv": "Connect a TV", "tvHelp": "Open {link} on the TV and enter this code. It works once, for 5 minutes.",
+    "connectTv": "Connect a TV", "tvScan": "Open {link} on the TV and scan the QR code there with this phone's camera.", "tvHelp": "Or enter this code on the TV. It works once, for 5 minutes.",
+    "tvConnected": "The TV is connected.", "tvHostOnly": "Only the host can connect a TV.", "tvNeedsRoom": "Create a room and it opens on the TV.",
     "joinOn": "Join on your phone", "settings": "Settings", "settingsLocked": "Settings lock when the game starts.", "less": "Less: {label}", "more": "More: {label}",
     "mode": "Mode", "classic": "Classic", "community": "Community cards", "end": "Game end", "rounds": "Fixed rounds", "elimination": "Elimination",
     "cap": "Raise cap", "stack": "Smallest stack", "fixed": "Fixed amount", "none": "No limit",

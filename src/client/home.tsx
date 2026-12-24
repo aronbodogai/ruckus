@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { Admission, ErrorCode } from '../shared/protocol';
-import { admit, lastRoom, RoomError, roomHref, saveSession } from './link';
+import { useQr } from './invite';
+import { admit, lastRoom, RoomError, roomHref, saveSession, scannedScreen, useWaitingScreen } from './link';
 import { Card, Stack } from './pieces';
 import { catalog, text } from './text';
 
@@ -50,6 +51,7 @@ export function Home({ code, howTo }: { code: string; howTo: () => void }) {
       <button type="button" className="plain" onClick={howTo}>{ui.howTo}</button>
     </section>
     <form onSubmit={submit}>
+      {scannedScreen() && <p className="notice">{ui.tvNeedsRoom}</p>}
       <div className="options" role="group" aria-label={ui.joinTitle}>
         <button type="button" aria-pressed={joining} onClick={() => { setJoining(true); setError(null); }}>{ui.joinTitle}</button>
         <button type="button" aria-pressed={!joining} onClick={() => { setJoining(false); setError(null); }}>{ui.create}</button>
@@ -66,16 +68,26 @@ export function Home({ code, howTo }: { code: string; howTo: () => void }) {
   </main>;
 }
 
+function ScreenCode({ id }: { id: string }) {
+  const qr = useQr(new URL('/connect/' + id, location.origin).href, 720);
+  return qr ? <img src={qr} alt={ui.tvQr} /> : null;
+}
+
 export function PairTv() {
   const { pending, error, enter } = useEntry();
   const [code, setCode] = useState('');
+  const screen = useWaitingScreen();
   return <main className="home pair">
-    <form onSubmit={event => { event.preventDefault(); void enter(() => admit('pair', { code })); }}>
-      <h1>{ui.pairTitle}</h1><p>{ui.pairHelp}</p>
-      <label>{ui.tvCode}<input className="code-input" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" value={code}
-        onChange={event => setCode(event.target.value.replace(/\D/g, ''))} /></label>
-      {error && <p className="error" role="alert">{errors[error]}</p>}
-      <button type="submit" className="main big" disabled={pending}>{ui.pair}</button>
-    </form>
+    <div className="pair-qr">{screen ? <ScreenCode id={screen} /> : <p role="status">{ui.connecting}</p>}</div>
+    <div>
+      <h1>{ui.pairTitle}</h1><p className="pair-help">{ui.pairScan}</p>
+      <form onSubmit={event => { event.preventDefault(); void enter(() => admit('pair', { code })); }}>
+        <p>{ui.pairHelp}</p>
+        <label>{ui.tvCode}<input className="code-input" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" value={code}
+          onChange={event => setCode(event.target.value.replace(/\D/g, ''))} /></label>
+        {error && <p className="error" role="alert">{errors[error]}</p>}
+        <button type="submit" className="plain" disabled={pending}>{ui.pair}</button>
+      </form>
+    </div>
   </main>;
 }

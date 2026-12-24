@@ -2,7 +2,7 @@ import { optionsFor, potOf, rankingOf, type Match, type Options, type Player } f
 import type { Settings } from '../engine/settings';
 import type { Access } from './protocol';
 
-export type Seat = { id: string; name: string; kind: 'human' | 'agent' };
+export type Seat = { id: string; name: string; kind: 'human' | 'agent' | 'bot' };
 export type RoomModel = { code: string; seats: Seat[]; allowAgents: boolean; settings: Settings; match: Match | null; revision: number };
 
 /**

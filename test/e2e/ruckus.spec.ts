@@ -9,7 +9,11 @@ if (evidence) mkdirSync(evidence, { recursive: true });
 async function shot(page: Page, name: string) {
   if (evidence) await page.screenshot({ path: evidence + '/' + name + '.png', animations: 'disabled' });
 }
-const accessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+const accessible = async (page: Page) => {
+  // Colours halfway through a card flip are not what people read, so animations that end are left to end first.
+  await page.waitForFunction(() => document.getAnimations().every(item => item.playState !== 'running' || item.effect?.getComputedTiming().iterations === Infinity));
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+};
 const fits = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 /** Every visible button on a phone is at least 44 × 44 px. */
 const touchable = async (page: Page) => expect(await page.locator('button:visible').evaluateAll(buttons => buttons
@@ -38,6 +42,14 @@ async function readRules(page: Page) {
   await expect(dialog).toBeHidden();
 }
 const table = (page: Page) => page.locator('.table');
+/** Opens the TV page and returns the link in its QR code. */
+async function waitingTv(page: Page): Promise<string> {
+  const waiting = page.waitForEvent('websocket', socket => socket.url().endsWith('/api/screen')).then(socket => socket.waitForEvent('framereceived'));
+  await page.goto('/tv');
+  const { id } = JSON.parse(String((await waiting).payload)) as { id: string };
+  await expect(page.getByRole('img', { name: 'QR code that connects this TV' })).toBeVisible();
+  return '/connect/' + id;
+}
 
 test('plays a whole game on three phones and a paired TV, with a reload, a dropped connection and a rematch', async ({ browser, baseURL }) => {
   const host = await open(browser, baseURL!, 390, 844);
@@ -75,12 +87,15 @@ test('plays a whole game on three phones and a paired TV, with a reload, a dropp
   await watcher.page.getByRole('button', { name: 'Watch only' }).click();
   await expect(watcher.page.getByRole('heading', { name: 'Waiting for the game' })).toBeVisible();
 
-  await host.page.getByRole('button', { name: 'Connect a TV' }).click();
-  const code = (await host.page.locator('.pair-code').textContent())!;
-  await host.page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
-  await tv.page.goto('/tv');
-  await tv.page.getByLabel('TV code').fill(code);
-  await tv.page.getByRole('button', { name: 'Connect' }).click();
+  // A phone camera opens the scanned link in a new tab of the host's browser.
+  const scan = await waitingTv(tv.page);
+  await accessible(tv.page);
+  await fits(tv.page);
+  await shot(tv.page, 'tv-pair');
+  const camera = await host.page.context().newPage();
+  await camera.goto(scan);
+  await expect(camera.getByText('The TV is connected.')).toBeVisible();
+  await camera.close();
   await expect(tv.page.getByText('Csilla')).toBeVisible();
   await accessible(tv.page);
   await shot(tv.page, 'tv-lobby');
@@ -177,6 +192,39 @@ async function admit(request: APIRequestContext, path: string, data: object): Pr
   expect(response.status(), await response.text()).toBe(201);
   return response.json();
 }
+
+test('connects a TV before there is a room, and plays with bots only', async ({ browser, baseURL }) => {
+  const tv = await open(browser, baseURL!, 1280, 720);
+  const phone = await open(browser, baseURL!, 390, 844);
+  await phone.page.goto(await waitingTv(tv.page));
+  await expect(phone.page.getByText('Create a room and it opens on the TV.')).toBeVisible();
+  await shot(phone.page, 'phone-scanned');
+  await phone.page.getByLabel('Your name').fill('Ada');
+  await phone.page.locator('form .main').click();
+  await readRules(phone.page);
+  await expect(phone.page.getByText('The TV is connected.')).toBeVisible();
+  await expect(tv.page.getByText('Ada')).toBeVisible();
+
+  for (let bots = 0; bots < 3; bots++) await phone.page.getByRole('button', { name: 'Add a bot' }).click();
+  await phone.page.getByRole('button', { name: 'Remove Bot Duke' }).click();
+  await expect(tv.page.locator('.tv-names li')).toHaveText(['Ada', 'Bot Pip', 'Bot Moxie']);
+  await accessible(phone.page);
+  await touchable(phone.page);
+  await shot(phone.page, 'lobby-bots');
+  await shot(tv.page, 'tv-lobby-bots');
+  await phone.page.getByRole('button', { name: 'Start with 3 players' }).click();
+  const act = phone.page.locator('.controls .light');
+  while (!await tv.page.locator('.tv.reveal').isVisible()) {
+    if (await act.isEnabled({ timeout: 100 }).catch(() => false)) await act.click();
+    await tv.page.waitForTimeout(100);
+  }
+  await shot(tv.page, 'tv-bots');
+  for (const { page, failures, outside } of [tv, phone]) {
+    expect(failures).toEqual([]);
+    expect(outside).toEqual([]);
+    await page.context().close();
+  }
+});
 
 test('fits eight players on the smallest phone, a short laptop and the TV', async ({ browser, baseURL, request }) => {
   const seats = [await admit(request, 'rooms', { name: 'Maximilian-Áron' })];

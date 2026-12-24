@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { compareHands, deck, generator, handOf, shuffledDeck } from '../src/engine/cards';
 import { applyEvent, optionsFor, potOf, potsFor, rankingOf, refuseMove, replayMatch, startMatch, type GameEvent, type Match, type Move, type Replay } from '../src/engine/game';
 import { defaultSettings, limits, maxGameMs, fullSettings, type Settings } from '../src/engine/settings';
+import { botDelay, botMove, botNames, winChance } from '../src/shared/bot';
 import { project, visibleCard, type RoomModel } from '../src/shared/projection';
 
 const seed = '00112233445566778899aabbccddeeff';
@@ -260,6 +261,82 @@ describe('simulated games', () => {
       ]
     `);
   });
+});
+
+describe('bots', () => {
+  const viewOf = (match: Match, seatId = match.actor!) => project({ code: 'ABCDE', allowAgents: true, settings: match.settings, match, revision: 1, seats: [] },
+    { role: 'player', host: false, seatId });
+
+  function botGame(gameSeed: string, seats: number, changes: Partial<Settings>) {
+    let match = startMatch(names.slice(0, seats), settings(changes), gameSeed, 0);
+    const total = chipsIn(match);
+    const seen: Record<string, number> = {};
+    let slowest = 0;
+    while (match.phase !== 'finished') {
+      if (match.phase !== 'betting') { match = applyEvent(match, { at: match.deadline!, type: 'tick' }); continue; }
+      const start = performance.now();
+      const move = botMove(viewOf(match), gameSeed);
+      slowest = Math.max(slowest, performance.now() - start);
+      seen[move.type] = (seen[move.type] ?? 0) + 1;
+      expect(refuseMove(match, match.actor!, move)).toBeNull();
+      match = applyEvent(match, { at: match.deadline! - 1000 * match.settings.turnSeconds + botDelay(gameSeed, match.turn, match.settings.turnSeconds), type: 'move', id: match.actor!, move });
+      if (changes.comeback === 0 || changes.end === 'elimination') expect(chipsIn(match)).toBe(total);
+    }
+    return { match, seen, slowest };
+  }
+
+  it('never use their own card', () => {
+    for (const mode of ['classic', 'community'] as const) {
+      const moves = [1, 5, 10].map(card => botMove(viewOf(table([card, 4, 7], { mode }, { shared: mode === 'community' ? [2, 9] : [] })), seed));
+      expect(moves[1]).toEqual(moves[0]);
+      expect(moves[2]).toEqual(moves[0]);
+    }
+  });
+
+  it('judge their chance from the cards they cannot see', () => {
+    // Against one 1, only the other 1 ties: 18 wins and half a win in 19 cards.
+    expect(winChance(viewOf(table([5, 1])).match!, 'a')).toBeCloseTo(18.5 / 19);
+    expect(winChance(viewOf(table([5, 10])).match!, 'a')).toBeCloseTo(0.5 / 19);
+    const open = run(table([1, 8], { mode: 'community' }, { shared: [6, 7] }), 'check', 'check', 'tick');
+    // The rival has 6-7-8. Only a tie with the other 8 is left.
+    expect(winChance(viewOf(open).match!, 'a')).toBeCloseTo(0.5 / 17);
+  });
+
+  it('fold bad odds, call good ones, and answer within the turn', () => {
+    const facing = (cards: number[]) => Array.from({ length: 60 }, (_, index) =>
+      botMove(viewOf(run(table(cards, { cap: 'none' }, { starter: 'b' }), 20)), 'try' + index).type);
+    expect(facing([5, 10]).filter(type => type === 'fold').length).toBeGreaterThan(45);
+    expect(facing([5, 1])).not.toContain('fold');
+    for (const turnSeconds of [1, 10, 60]) {
+      for (let turn = 1; turn < 50; turn++) expect(botDelay(seed, turn, turnSeconds)).toBeLessThanOrEqual(Math.min(3000, turnSeconds * 500));
+    }
+    expect(new Set(botNames).size).toBe(8);
+  });
+
+  it('do not reopen a big pot with a tiny raise', () => {
+    const last = run(table([5, 1, 1], { cap: 'stack' }, { starter: 'b', chips: [60, 60, 22] }), 20, 'call');
+    // Everyone has paid 21 or 22 chips, and the smallest stack left allows only a small raise.
+    const { options, match } = viewOf(last);
+    expect(options!.maxRaise * 8).toBeLessThan(match!.pot);
+    for (let index = 0; index < 60; index++) expect(botMove(viewOf(last), 'tiny' + index).type).not.toBe('raise');
+  });
+
+  it.each([['classic', 'rounds'], ['community', 'rounds'], ['classic', 'elimination'], ['community', 'elimination']] as const)(
+    'finish full tables in %s, %s', (mode, end) => {
+      const lengths: number[] = [];
+      const seen: Record<string, number> = {};
+      let slowest = 0;
+      for (let game = 0; game < 6; game++) {
+        const played = botGame('bots' + game, game % 2 ? 8 : 3, { mode, end });
+        lengths.push(played.match.round);
+        slowest = Math.max(slowest, played.slowest);
+        for (const [type, count] of Object.entries(played.seen)) seen[type] = (seen[type] ?? 0) + count;
+      }
+      if (process.env.BOT_REPORT) console.log(mode, end, lengths, seen, slowest.toFixed(1) + ' ms');
+      expect(Object.keys(seen).sort()).toEqual(['call', 'check', 'fold', 'raise']);
+      expect(Math.max(...lengths)).toBeLessThan(150);
+      expect(slowest).toBeLessThan(100);
+    });
 });
 
 describe('playtests', () => {

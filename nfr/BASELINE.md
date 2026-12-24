@@ -99,6 +99,9 @@ Precedence: **GAME_RULES.md** overrules the overrides in `game.profile.json`, wh
 <!-- if seasonal.enabled -->
 | NFR-UX-12 | Seasonal looks | On the days in `seasonal/CALENDAR.md` the game's small logo wears a version made for that day, on every screen that shows the logo, and a graphic made for that day replaces the landing page title. Two more parts are optional, for occasions they fit: a decoration under the header (a string of lights, a ribbon or a plain strip) and a moving overlay such as falling snow. Optional decorations take no clicks and never hide or resemble game information; an overlay is faint during a round, can be turned off, and does not move under `prefers-reduced-motion` | See the logo and the title graphic of every look on every screen that has them and in both themes; if there is an overlay, play a round with it on and repeat with reduced motion |
 <!-- endif -->
+<!-- if tv.enabled -->
+| NFR-UX-13 | TV joins by scanning | An unconnected TV shows a large QR code. Scanning it with the camera of the host's phone is all it takes: the TV joins the host's room by itself, with nothing to type. If the phone has no room yet, the TV joins the room it creates next. A typed code is only a fallback. The QR code never contains a credential | Browser test that opens the scanned link on the host's phone; one scan with a real phone camera |
+<!-- endif -->
 
 ## Localization
 
@@ -235,7 +238,7 @@ Each game records in `DECISIONS.md`: whether a person approves a qualified repor
 1. Open the LAN address on a phone and create a room.
 2. Scan the QR code on a second phone and join.
 <!-- if tv.enabled -->
-3. Pair a TV and check it is readable from 3 m.
+3. Pair a TV by scanning its QR code and check it is readable from 3 m.
 <!-- endif -->
 4. Dismiss the rules gate; written rules stay reachable.
 5. Play three rounds with at least {{players.min}} seats.

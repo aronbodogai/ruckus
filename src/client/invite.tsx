@@ -5,15 +5,19 @@ import { catalog, text } from './text';
 
 const { ui } = catalog;
 
-export function useInvite(room: string, width: number) {
+export function useQr(link: string, width: number) {
   const [qr, setQr] = useState('');
-  const link = new URL('/?room=' + room, location.origin).href;
   useEffect(() => {
     let active = true;
     void QRCode.toDataURL(link, { width, margin: 2, color: { dark: '#1c1230', light: '#fffdf5' } }).then(data => { if (active) setQr(data); });
     return () => { active = false; };
   }, [link, width]);
-  return { qr, link };
+  return qr;
+}
+
+export function useInvite(room: string, width: number) {
+  const link = new URL('/?room=' + room, location.origin).href;
+  return { qr: useQr(link, width), link };
 }
 
 export function Invite({ room, close }: { room: string; close: () => void }) {

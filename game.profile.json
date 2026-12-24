@@ -27,7 +27,7 @@
   "settleBudgetMs": 100,
   "hiddenInformation": true,
   "seededRandomness": true,
-  "bots": false,
+  "bots": true,
   "languages": {
     "required": [
       "en"
@@ -46,33 +46,9 @@
     "timeZone": "Europe/Budapest"
   },
   "nfrOverrides": {
-    "NFR-PERF-1": {
-      "check": "Timestamped log over a full-room game with scripted players",
-      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
-    },
-    "NFR-PERF-2": {
-      "requirement": "Action and round resolution (engine settle + broadcast)",
-      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
-    },
-    "NFR-CAP-1": {
-      "check": "Full-room game with scripted players plus spectator and TV tabs",
-      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
-    },
-    "NFR-CAP-2": {
-      "check": "Load script with scripted players opening 5 rooms",
-      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
-    },
-    "NFR-CAP-4": {
-      "check": "Durable Object storage size after a 30-round game with 8 scripted players",
-      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
-    },
     "NFR-CAP-5": {
       "target": "Fixed rounds ends after the host's 1 to 30 rounds (default 10); Elimination has no round limit; every game ends after 4 hours; idle lobbies close after 30 minutes",
       "reason": "GAME_RULES §3: the host picks the number of rounds, and Elimination has no round limit"
-    },
-    "NFR-MCP-2": {
-      "check": "Scripted MCP clients play a full game in every seat",
-      "reason": "GAME_RULES §2: no computer-controlled players, so tests use scripted players"
     },
     "NFR-L10N-3": {
       "drop": true,

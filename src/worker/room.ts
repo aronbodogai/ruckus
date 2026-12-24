@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { applyEvent, optionsFor, rankingOf, refuseMove, startMatch, type GameEvent, type Move, type Replay } from '../engine/game';
 import { defaultSettings, maxSeats, minSeats, type Settings } from '../engine/settings';
+import { botDelay, botMove, botNames } from '../shared/bot';
 import { project, type RoomModel, type Seat } from '../shared/projection';
 import { clientMessage, type Access, type Ack, type Action, type Admission, type ErrorCode, type Failure, type Role,
   type Snapshot } from '../shared/protocol';
@@ -11,6 +12,8 @@ const maxSpectators = 8;
 type StoredRoom = RoomModel & { expires: number; ownerKey: string; access: Record<string, Access>; sequences: Record<string, number> };
 type Attachment = { key?: string; hits: number[] };
 type Result = Admission | Failure;
+/** Names that look the same count as the same. */
+const plain = (value: string) => value.normalize('NFKC').toLowerCase();
 
 export class Room extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
@@ -36,7 +39,14 @@ export class Room extends DurableObject<Env> {
   }
 
   private async schedule(room: StoredRoom) {
-    await this.ctx.storage.setAlarm(room.match?.deadline ?? room.expires);
+    await this.ctx.storage.setAlarm(this.botDue(room) ?? room.match?.deadline ?? room.expires);
+  }
+
+  /** When the bot whose turn it is makes its move, or null when it is not a bot's turn. */
+  private botDue({ match, seats }: StoredRoom): number | null {
+    if (!match?.actor || seats.find(seat => seat.id === match.actor)?.kind !== 'bot') return null;
+    const { turnSeconds } = match.settings;
+    return match.deadline! - turnSeconds * 1000 + botDelay(match.seed, match.turn, turnSeconds);
   }
 
   private keys(room: StoredRoom) {
@@ -69,7 +79,6 @@ export class Room extends DurableObject<Env> {
       if (kind === 'agent' && !room.allowAgents) return failure('AGENTS_DISABLED');
       if (room.seats.length >= maxSeats) return failure('ROOM_FULL');
       if (!name) return failure('INVALID_NAME');
-      const plain = (value: string) => value.normalize('NFKC').toLowerCase();
       if (room.seats.some(seat => plain(seat.name) === plain(name))) return failure('DUPLICATE_NAME');
       seatId = crypto.randomUUID();
       room.seats.push({ id: seatId, name, kind });
@@ -143,6 +152,13 @@ export class Room extends DurableObject<Env> {
   private async advance(now: number): Promise<StoredRoom | null> {
     const room = this.read();
     if (!room) return null;
+    const due = this.botDue(room);
+    if (due) {
+      const { actor, seed } = room.match!;
+      const move = () => botMove(project(room, { role: 'player', host: false, seatId: actor! }), seed);
+      if (due <= now) await this.record(room, { at: now, type: 'move', id: actor!, move: move() });
+      return room;
+    }
     const deadline = room.match?.deadline;
     if (deadline) {
       if (deadline <= now) await this.record(room, { at: now, type: 'tick' });
@@ -229,6 +245,22 @@ export class Room extends DurableObject<Env> {
       case 'pair_tv': {
         const pair = await this.pair(room.code, now);
         return pair ? reply({ pair }) : refuse('INTERNAL');
+      }
+      case 'link_tv': {
+        const screen = this.env.KEYS.getByName('screen:' + action.screen);
+        if (!await screen.isWaiting()) return refuse('PAIR_EXPIRED');
+        const admission = await this.admit('tv', 'human');
+        if ('type' in admission) return refuse(admission.code);
+        await screen.welcome(admission);
+        room = this.read() ?? room;
+        return reply();
+      }
+      case 'add_bot': {
+        if (match) return refuse('WRONG_PHASE');
+        if (room.seats.length >= maxSeats) return refuse('ROOM_FULL');
+        const name = botNames.find(option => !room.seats.some(seat => plain(seat.name) === plain(option)))!;
+        room.seats.push({ id: crypto.randomUUID(), name, kind: 'bot' });
+        break;
       }
       case 'settings':
         if (match) return refuse('WRONG_PHASE');

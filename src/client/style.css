@@ -45,6 +45,7 @@ input[type=range] { width: 100%; height: 44px; margin: 0; }
 .options { display: flex; gap: 6px; }
 .options button { flex: 1; min-height: 48px; padding: 4px 6px; background: none; border-color: var(--outline); border-radius: 10px; font-size: .95rem; }
 .options button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.notice { padding: 10px 14px; border: 2px solid var(--accent); border-radius: 12px; }
 .note { color: var(--soft); font-size: .95rem; line-height: 1.3; text-align: center; }
 .error { padding: 10px 14px; border: 2px solid var(--fold-line); border-radius: 12px; background: #35162a; color: #ffd3c8; }
 .toast { position: fixed; inset: auto 16px 16px; z-index: 5; }
@@ -76,11 +77,18 @@ input[type=range] { width: 100%; height: 44px; margin: 0; }
 .hero-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .hero-cards > div { display: grid; justify-items: center; align-items: end; gap: 10px; }
 .hero-cards .card { --card: clamp(62px, 18vw, 96px); }
-.pair { max-width: 460px; }
+/* Large, so that a phone can scan it from the sofa. */
+.home.pair { width: min(100%, 1500px); }
+.pair-qr { display: grid; place-items: center; aspect-ratio: 1; width: min(100%, 70dvh); justify-self: center; border-radius: 24px; background: var(--raised); }
+.pair-qr img { width: 100%; border-radius: 24px; }
+.pair > div:last-child { display: grid; gap: 24px; align-content: center; }
+.pair-help { font-size: clamp(1.3rem, 2.4vw, 2rem); line-height: 1.3; }
+.pair form { padding-top: 24px; border-top: 1px solid var(--raised); }
+.add-bot { width: 100%; }
 .tv-entry { justify-self: center; padding: 12px; }
 footer { padding: 12px; text-align: center; color: var(--soft); font-size: .9rem; }
 footer a { display: inline-block; padding: 12px 0; }
-@media (min-width: 800px) { .home:not(.pair) { grid-template-columns: 1.15fr 1fr; gap: 32px 64px; } .tv-entry { grid-column: 1 / -1; } }
+@media (min-width: 800px) { .home { grid-template-columns: 1.15fr 1fr; gap: 32px 64px; } .tv-entry { grid-column: 1 / -1; } }
 
 /* Room */
 .room { width: min(100%, 520px); min-height: 100dvh; margin: auto; padding: max(6px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
