@@ -68,7 +68,7 @@ export default {
     try {
       return await route(request, env);
     } catch (error) {
-      console.error(JSON.stringify({ event: 'request_error', kind: error instanceof Error ? error.name : 'unknown' }));
+      console.error(JSON.stringify({ event: 'request_error', message: error instanceof Error ? error.message.slice(0, 200) : 'unknown' }));
       return reply(failure('INTERNAL'));
     }
   },
