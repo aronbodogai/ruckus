@@ -127,7 +127,7 @@ A neighbour who glances at your phone can see their own card. The deal screen re
 - **Animated How to Play walkthrough:** yes; it shows a Classic round, the hidden own card, folding a 10 and the reveal
 - **Must work with no internet on the LAN:** yes
 - **Players can report problems, handled automatically up to a proposed fix?** yes (template default, once hosted)
-- **Visual mood:** the owner's mockups (`docs/mockups/index.html`): deep purple table, bright yellow for the pot, turn and reveal, huge condensed numbers
+- **Visual mood:** the owner's mockups (`docs/mockups/index.html`): deep purple table, bright yellow for the pot, turn and reveal, huge condensed numbers. Every player's chips are drawn as a stack by their name, so more chips means a visibly bigger stack
 
 ## 7. Overrides of the baseline NFR
 

@@ -19,6 +19,7 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 - Watching (owner's call, 2026-12-24): players who are out of the game do not see cards before the reveal, so they cannot tip anyone off. Giving any other spectator the same TV view, and letting a player who only folded this round keep seeing the others' cards, are the agent's readings.
 - Comeback stack of 0 (owner's call, 2026-12-24): a busted player is out and watches until the game ends. Ending early when one player has all the chips is the agent's reading.
 - Remaining gaps (owner accepted the agent's suggestions, 2026-12-24): equal chips share the place, also for first, and so do players who bust in the same round; up to 8 spectators with the TV's view; AI agents allowed, labelled, host can switch them off; narration and animated How to Play; works with no internet on the LAN; look from the owner's mockups.
+- Chip stacks (owner's request, 2026-12-24): players with more chips get a visibly bigger stack by their name. The shared scale, the pot's stack and the smaller reveal cards that make room are the agent's choices.
 
 ### Requirements tuned to the rules (2026-12-24, by the agent, awaiting the owner's approval)
 

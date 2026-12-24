@@ -27,6 +27,8 @@ Radii: 10 px controls, 16 px panels, 24 px full sections. Spacing on a 4 px grid
 
 - Yellow marks the pot, the active turn, the main action and the reveal, nothing else.
 - At most two font weights per screen; tabular numerals for scores and timers.
+- Every player has a chip stack by their name on the TV and on phones, with the exact number beside or below it. The pot has a yellow stack.
+- All stacks use one scale, so they can be compared at a glance. A drawn chip is worth the total chips in play divided by 60, rounded up, so a table never shows many more than 60. The scale only changes between rounds. Part of a chip draws as a whole one; zero chips draws nothing. Columns are 10 high.
 - State (phase, connection, winner, up/down) always has text or an arrow, not colour alone.
 - Touch targets ≥ 44 px; usable at 360 px; TV mode enlarges scores for 3 m reading.
 - Respect `prefers-reduced-motion`.
