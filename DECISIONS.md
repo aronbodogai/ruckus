@@ -10,6 +10,7 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 
 - Exported from `party-game-template` at `88369fc3990e70fac7b3a98a1952f77d9b9c9fe8`, whose content is identical to template `main` at `95e5641bdbe0630e2f8193f478d937135997e0ac`. Name "Ruckus" (slug `ruckus`) picked by the agent at the owner's request; no game rules exist yet.
 - Requirements updated to template `main` at `9cdee93f39f22949593885562047f2a4de191ccb` (2026-12-24).
+- `GAME_RULES.md` filled from the owner's "Indian Poker PRD" (Claude doc, 2026-12-24; copy in `docs/PRD.md`). The PRD's proposed answers to its open questions are used as it says; anything it leaves open is TBD.
 
 ## Inherited from the template (2026-12-03)
 

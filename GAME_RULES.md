@@ -1,86 +1,149 @@
 # Game rules
 
 <!--
-  THIS FILE IS THE INPUT. Replace every section with the rules of the new game.
-  It is the highest authority in the repository: where it disagrees with
-  NON_FUNCTIONAL_REQUIREMENTS.md, DESIGN.md or a baseline decision, the rules win.
-
-  After editing, run the new-game skill (Claude Code: /new-game) or follow
-  "Bootstrapping a game" in AGENTS.md. It turns these rules into game.profile.json,
-  regenerates the NFR, and records every override in DECISIONS.md.
-
-  Write numbers as numbers. Mark anything you have not decided with TBD; the
-  agent asks about TBDs instead of guessing.
+  Highest authority in the repository after the owner's words. Filled from the
+  owner's "Indian Poker PRD" of 2026-12-24 (copy in docs/PRD.md). TBD marks
+  what the PRD does not decide; the agent asks about TBDs instead of guessing.
+  After editing, run the new-game skill (/new-game).
 -->
 
 ## 1. Summary
 
-- **Name:** TBD
-- **One-line pitch:** TBD
-- **Inspired by:** TBD (show, episode, game; credit only, nothing copied)
-- **Production domain:** TBD.aroncreates.com (one subdomain of aroncreates.com; defaults to `<slug>.aroncreates.com`)
+- **Name:** Ruckus (the PRD calls the game Indian Poker)
+- **One-line pitch:** A bluffing party game where you see everyone's card except your own, then bet on who holds the best one.
+- **Inspired by:** the game from The Genius (credit only, nothing copied)
+- **Production domain:** ruckus.aroncreates.com
 
 ## 2. Table
 
-- **Players:** min TBD, max TBD
-- **Spectators:** allowed? max TBD
-- **TV board:** yes / no; max TVs per room TBD
-- **Bots:** yes / no; how they play
-- **AI agents (MCP):** allowed? yes / no
+- **Players:** min 2, max 8, all in one room
+- **Spectators:** eliminated players watch. Others allowed? TBD, max TBD
+- **TV board:** yes; one TV per room
+- **Bots:** no computer-controlled players
+- **AI agents (MCP):** in real games TBD (local playtests always use it)
 
 ## 3. Flow and timing
 
-- **Rounds:** TBD (and an absolute cap, if different)
-- **Timing model:** `realtime` (continuous input, e.g. holds or reflexes) / `timed-rounds` (act until a deadline) / `turn-based` (one seat at a time)
-- **Round length / deadlines:** TBD
+- **Rounds:** set by the host, 1 to 30, default 10 (fixed rounds only). Elimination has no round limit; absolute cap TBD
+- **Timing model:** `turn-based` (one seat at a time)
+- **Round length / deadlines:** turn timer of 10 to 60 seconds, default 20
 - **Maximum game length:** TBD hours
-- **Latency sensitivity:** how much does a 250 ms delay matter to fairness? (e.g. "bids are measured to the millisecond on the server")
+- **Latency sensitivity:** low; turns take seconds. The server owns the timer.
+- **Pace goals:** a Classic round with 4 players takes about a minute; opening the lobby to the first deal takes under 2 minutes.
 
 ## 4. Rules (authoritative)
 
-Write the rules as you would explain them to a new player, then the exact numbers.
-
 ### 4.1 Setup
+
+The deck has 20 cards: two each of 1 to 10. It is reshuffled every round.
+
+The host sets these in the lobby, and they lock when the game starts. The host can start with the defaults without opening settings.
+
+| Setting | Options | Default |
+| --- | --- | --- |
+| Mode | Classic, Community cards | Classic |
+| Game end | Fixed rounds, Elimination | Fixed rounds |
+| Number of rounds | 1 to 30, fixed rounds only | 10 |
+| Starting chips | 10 to 200 | 30 |
+| Ante | 1 to 10 chips | 1 |
+| Raise cap | Smallest stack, Fixed amount, No limit | Smallest stack |
+| Turn timer | 10 to 60 seconds | 20 |
+| Comeback stack | 0 to 30 chips, fixed rounds only | 10 |
+
+"Smallest stack" means the smallest stack among players still in who have chips left. All-in players are ignored, otherwise the cap would be zero.
+
+The fold-a-10 penalty is fixed at 10 chips and is not a setting.
 
 ### 4.2 A round
 
+**Classic**
+
+1. Everyone pays the ante into the pot.
+2. Each player gets one card. They see all the others, not their own.
+3. One betting round runs. The first player to act moves one seat each round.
+4. All cards flip on the TV at once, including folded ones. The highest card among players still in wins the pot.
+
+**Community cards**
+
+1. Ante, deal and first betting round run as in Classic.
+2. Two shared cards flip face up on the TV.
+3. A second betting round runs, unless fewer than two players can still bet.
+4. All cards flip. The best three-card hand wins: your card plus the two shared cards.
+
+Hands rank in this order:
+
+1. Run of three, such as 6-7-8. The higher top card wins. A 10 does not wrap round to 1.
+2. Pair. The higher pair wins, then the higher third card.
+3. High card. Compare the highest card, then the next, then the last.
+
+Three of a kind is impossible, because each number appears only twice.
+
+**Betting**
+
+- On your turn you check, call, raise or fold. You can check only when there is nothing to call.
+- If your timer runs out, the server checks for you when it can and folds when it cannot, even if your phone is offline.
+- A betting round ends when everyone still in has matched the top bet or is all-in. A raise gives the others another turn.
+- If you cannot cover a call or the ante, you go all-in. You can win only the part of the pot you matched, and the rest forms a side pot. With bets of 5, 10 and 10, the main pot is 15 and the side pot is 10.
+- If everyone else folds, the last player takes the pot. The cards still flip.
+
+**Folding a 10**
+
+- Folding while holding a 10 costs 10 extra chips, or all you have left if that is less.
+- The penalty is charged at the reveal, called out on the TV, and added to the main pot before payout. It is not shown earlier, because it would reveal the card.
+- It also applies when the timer folds a 10, and in Community cards mode (the PRD's proposed answers).
+
 ### 4.3 Scoring, end and ranking (including ties)
+
+- Ties split the pot. Any odd chip goes to the tied player who acts earliest.
+- The total number of chips is the same before and after each payout.
+- **Fixed rounds:** the most chips after the last round wins. Busted players get the comeback stack, once per bust.
+- **Elimination:** busted players are out and watch. The last player with chips wins.
+- The TV shows the final ranking, and the host can start a rematch with the same settings.
+- Ranking of players who finish level: TBD
 
 ### 4.4 Randomness
 
-Is anything random? It must come from a seed so games replay exactly.
+The shuffle each round. It must come from a seed so games replay exactly.
 
 ## 5. Hidden information
 
-Who may see what, and when? List every piece of state and its viewers
-(player, other players, host, spectator, TV, after the game). Write "none" if
-everything is public.
-
 | State | Owner sees | Others see | Spectators / TV see | Revealed when |
 | --- | --- | --- | --- | --- |
-| TBD | | | | |
+| A player's card | Hidden, shown as a question mark; no value is sent, also after rejoining | Every other player sees it | TV: hidden, no value is sent. Spectators and eliminated players: TBD | The reveal at the end of the round |
+| Shared cards (Community cards) | Hidden | Hidden | Hidden | After the first betting round, on the TV |
+| Whether a folded card was a 10 | Hidden | Visible, as they see the card | TV: hidden | The reveal |
+| Chips, pot, bets, folds, turn, timer | Public | Public | Public | Always |
+
+A neighbour who glances at your phone can see their own card. The deal screen reminds players to tilt their phones away.
 
 ## 6. Languages and presentation
 
-- **Required languages:** en, hu (add/remove)
-- **Optional languages:** ko
-- **Same language for the whole table once a game starts?** yes / no
-- **Generated English narration:** yes by default. Write one English caption per scene and generate matching clips. Other languages need localized captions, with recordings optional.
-- **Animated How to Play walkthrough:** yes by default. Specify the first player action, one worked round and the scoring or ending to illustrate.
-- **Must work with no internet on the LAN:** yes / no
-- **Players can report problems, handled automatically up to a proposed fix?** yes by default (once hosted) / no
-- **Visual mood:** a few words for DESIGN.md
+- **Required languages:** en only (the PRD's proposed answer)
+- **Optional languages:** none
+- **Same language for the whole table once a game starts?** yes; there is only one
+- **Generated English narration:** TBD (template default: yes)
+- **Animated How to Play walkthrough:** TBD (template default: yes)
+- **Must work with no internet on the LAN:** TBD
+- **Players can report problems, handled automatically up to a proposed fix?** yes (template default, once hosted)
+- **Visual mood:** TBD; the owner's "Indian Poker mockups" design is the starting point
 
 ## 7. Overrides of the baseline NFR
 
-List any non-functional target the game needs to change, add or drop, with the
-reason. The agent copies these into `game.profile.json` (`nfrOverrides` /
-`nfrAdditions`) verbatim; they beat the baseline.
-
 | NFR ID (or NEW) | Change | Reason |
 | --- | --- | --- |
-| | | |
+| NEW | Chip totals balance in 1,000 simulated games per mode | PRD success metric |
 
-## 8. Open questions
+## 8. Out of scope
 
-- TBD
+Real money or anything that can be cashed out; computer-controlled players; remote play with built-in video or voice; accounts, lifetime stats and leaderboards.
+
+## 9. Open questions
+
+- Raise cap "Fixed amount": how many chips, and does the host choose it? The settings table has no value for it.
+- Does the raise cap limit each raise, or the total a player can add in a betting round? What is the smallest raise?
+- Who acts first in round 1, and in the second betting round of Community cards?
+- May spectators and eliminated players see the cards before the reveal? They could tell a player.
+- A comeback stack of 0 is allowed. Does the busted player then sit out the rest of the game?
+- Final ranking when players finish level, and when several bust in the same round of Elimination.
+- Round or time limit for Elimination, and maximum game length.
+- Every TBD above.
