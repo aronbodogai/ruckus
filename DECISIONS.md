@@ -8,7 +8,7 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 
 ### Bootstrap (2026-12-24)
 
-- Exported from `party-game-template` at `88369fc3990e70fac7b3a98a1952f77d9b9c9fe8`. The folder name `untitled-party-game` is a placeholder until the owner names the game.
+- Exported from `party-game-template` at `88369fc3990e70fac7b3a98a1952f77d9b9c9fe8`. Name "Ruckus" (slug `ruckus`) picked by the agent at the owner's request; no game rules exist yet.
 
 ## Inherited from the template (2026-12-03)
 

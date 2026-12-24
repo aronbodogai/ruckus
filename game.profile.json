@@ -1,8 +1,8 @@
 {
   "$comment": "Derived from GAME_RULES.md by the new-game skill. Every value here fills a placeholder in nfr/BASELINE.md. nfrOverrides and nfrAdditions let the game rules overrule the baseline; each needs a reason that cites GAME_RULES.md.",
-  "name": "Untitled Party Game",
-  "slug": "untitled",
-  "domain": "untitled.aroncreates.com",
+  "name": "Ruckus",
+  "slug": "ruckus",
+  "domain": "ruckus.aroncreates.com",
   "inspiration": "",
   "stage": 1,
   "players": { "min": 2, "max": 16 },

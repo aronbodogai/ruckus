@@ -1,4 +1,4 @@
-# {{GAME_NAME}} design system
+# Ruckus design system
 
 <!-- Fill from GAME_RULES.md §6 "Visual mood". Keep the structure; replace the values. -->
 
