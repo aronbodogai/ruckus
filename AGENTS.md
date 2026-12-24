@@ -26,7 +26,7 @@ Use the `new-game` skill (`.claude/skills/new-game/SKILL.md`). In short:
 2. Fill `game.profile.json` from the rules. Anything in the rules that needs a different NFR target goes into `nfrOverrides` or `nfrAdditions` with a reason that cites the rules section.
 3. Run `node scripts/render-nfr.mjs`. Never edit `NON_FUNCTIONAL_REQUIREMENTS.md` by hand.
 4. Add a dated `DECISIONS.md` entry for every override and every interpretation.
-5. Replace `Ruckus` in this file and in `README.md`; fill `DESIGN.md` from the rules' visual mood.
+5. Replace `{{GAME_NAME}}` in this file and in `README.md`; fill `DESIGN.md` from the rules' visual mood.
 6. Present the profile and overrides to the owner before scaffolding code.
 
 ## Workflow
