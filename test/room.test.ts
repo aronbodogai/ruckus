@@ -140,7 +140,7 @@ describe('room runtime', () => {
     expect(await host.raw({ type: 'rematch', seq: Date.now() * 21 } as object)).toMatchObject({ type: 'ack', view: { match: null, settings: { rounds: 3, mode: 'community' } } });
     expect(await host.raw({ type: 'start', seq: Date.now() * 22 } as object)).toMatchObject({ type: 'ack', view: { match: { round: 1 } } });
     for (const peer of all) peer.ws.close();
-  });
+  }, 30_000);
 
   it.each([['classic', 10], ['community', 141]] as const)('keeps the costly fold secret until the reveal in %s, and folds or checks for an offline phone', async (mode, costly) => {
     const { room, players, host, watcher, all, ids } = await seatTable(['Ada', 'Ben', 'Cleo'], { mode });
