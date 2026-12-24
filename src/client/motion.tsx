@@ -19,7 +19,7 @@ function lastMoment(before: View, after: View): View {
   const match = before.match!;
   const move = moveBetween(match, after.match!);
   const cost = move?.cost ?? 0;
-  return { ...after, options: null, match: { ...match, actor: null, deadline: null, turn: match.turn + 1, pot: match.pot + cost,
+  return { ...after, options: null, ahead: null, match: { ...match, actor: null, deadline: null, turn: match.turn + 1, pot: match.pot + cost,
     players: match.players.map(player => player.id !== move?.id ? player :
       { ...player, last: move.last, folded: move.last.type === 'fold', chips: player.chips - cost, bet: player.bet + cost }) } };
 }

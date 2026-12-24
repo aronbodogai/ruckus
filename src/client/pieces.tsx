@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { isFrench, suitOf } from '../engine/cards';
 import { rankName } from './text';
 
 /** Clubs, diamonds, hearts and spades, drawn so that no screen shows them as emoji. */
-const suits = [
+export const suits = [
   'M12 1a5 5 0 0 1 4.4 7.4 5 5 0 1 1-2.8 7.9L15.5 23h-7l1.9-6.7a5 5 0 1 1-2.8-7.9A5 5 0 0 1 12 1z',
   'M12 1l8 11-8 11-8-11z',
   'M12 22C5 16 2 12 2 8a5 5 0 0 1 10-1.6A5 5 0 0 1 22 8c0 4-3 8-10 14z',
@@ -23,13 +23,16 @@ export function Stack({ count, unit, pot = false }: { count: number; unit: numbe
   </svg>;
 }
 
-export function Card({ card, look = 'face', label }: { card: number | null; look?: 'face' | 'own' | 'back' | 'winner' | 'folded'; label: string }) {
+export function Card({ card, look = 'face', label, lift }: { card: number | null; look?: 'face' | 'own' | 'back' | 'winner' | 'folded'; label: string;
+  /** When this card jumps up as part of the winning hand, in groups from 0. */ lift?: number }) {
+  const made = lift === undefined ? '' : ' made';
+  const style = lift === undefined ? undefined : { '--lift': lift } as CSSProperties;
   if (card !== null && isFrench(card)) {
     const suit = suitOf(card);
-    return <div className={'card french ' + look + (suit === 1 || suit === 2 ? ' red' : '')} role="img" aria-label={label} key={card}>
+    return <div className={'card french ' + look + (suit === 1 || suit === 2 ? ' red' : '') + made} style={style} role="img" aria-label={label} key={card}>
       <span>{rankName(card)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={suits[suit]} /></svg></div>;
   }
-  return <div className={'card ' + look} role="img" aria-label={label} key={String(card)}><span>{card ?? '?'}</span></div>;
+  return <div className={'card ' + look + made} style={style} role="img" aria-label={label} key={String(card)}><span>{card ?? '?'}</span></div>;
 }
 
 export function useSecondsLeft(deadline: number | null, offset: number) {

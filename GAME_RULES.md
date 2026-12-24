@@ -71,7 +71,7 @@ The penalty for folding a 10 (Classic) or an ace (Community cards) is fixed at 1
 2. The flop: three shared cards flip face up on the TV. A betting round follows.
 3. The turn: a fourth shared card flips, and a betting round follows.
 4. The river: the fifth shared card flips, and the last betting round follows.
-5. All cards flip. The best five cards out of your own card and the five shared cards win.
+5. All cards flip, and the TV and the phones name everyone's hand with an animation that fits it, also for players who folded (owner, 2026-12-24). The best five cards out of your own card and the five shared cards win.
 
 The player who started the first betting round starts the others too. If they cannot act, the next seat that can starts. When fewer than two players can still bet, the remaining shared cards flip without betting.
 
@@ -80,6 +80,7 @@ Hands rank as in poker, from best to worst: straight flush, four of a kind, full
 **Betting**
 
 - On your turn you check, call, raise or fold. You can check only when there is nothing to call.
+- You can choose your move before your turn. It plays by itself when your turn comes, but not if someone has bet or raised in the meantime: then you choose again. Only a fold always stands. Nobody else sees the choice (owner, 2026-12-24).
 - If your timer runs out, the server checks for you when it can and folds when it cannot, even if your phone is offline.
 - A betting round ends when everyone still in has matched the top bet or is all-in. A raise gives the others another turn.
 - A raise adds at least 1 chip on top of the current top bet. The raise cap limits each raise, not a player's total, so players can raise again when their turn comes back.

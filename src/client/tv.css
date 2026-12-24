@@ -49,12 +49,18 @@
 .tv-seats .active small { color: var(--accent); }
 
 .tv.reveal { background: var(--accent); color: var(--ink); }
+.tv.reveal { isolation: isolate; }
 .tv.reveal .soft, .tv.reveal small { color: var(--ink); }
 .tv.reveal h1 { font: 900 calc(118 * var(--u))/.9 var(--big); max-width: 62%; }
 .tv.reveal .stack rect { fill: var(--face); }
 .tv.reveal .card.empty { border-color: var(--ink); }
 .tv.reveal .dim .card, .tv.reveal .dim .stack { opacity: 1; }
 .tv.reveal .tv-seats .card { --card: calc(126 * var(--u)); }
+.tv.with-hands .tv-seats .card { --card: calc(110 * var(--u)); }
+.with-hands .stack-slot { height: calc(48 * var(--u)); --stack: calc(48 * var(--u)); }
+.with-hands .many .stack-slot { height: calc(40 * var(--u)); --stack: calc(40 * var(--u)); }
+.tv .hand-tag { font-size: calc(23 * var(--u)); }
+.tv .many .hand-tag { padding-inline: .4em; font-size: calc(18 * var(--u)); }
 .tv-story { flex: 1; display: grid; gap: calc(6 * var(--u)); font-weight: 700; }
 
 .tv-final { display: grid; grid-template-columns: 1fr 1fr; gap: calc(64 * var(--u)); }

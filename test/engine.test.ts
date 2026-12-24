@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { compareHands, costsToFold, deck, frenchDeck, generator, handOf, shuffledDeck } from '../src/engine/cards';
+import { compareHands, costsToFold, deck, frenchDeck, generator, handOf, madeOf, shuffledDeck } from '../src/engine/cards';
 import { applyEvent, optionsFor, potOf, potsFor, rankingOf, refuseMove, replayMatch, startMatch, type GameEvent, type Match, type Move, type Replay } from '../src/engine/game';
 import { defaultSettings, limits, maxGameMs, fullSettings, type Settings } from '../src/engine/settings';
 import { botDelay, botMove, botNames, winChance } from '../src/shared/bot';
@@ -72,6 +72,20 @@ describe('cards', () => {
     const hands = order.map(([, cards]) => { const [own, ...shared] = french(cards); return handOf(own!, shared); });
     expect(hands.map(hand => hand.kind)).toEqual(order.map(([kind]) => kind));
     for (let index = 1; index < hands.length; index++) expect(compareHands(hands[index - 1]!, hands[index]!), order[index]![1]).toBeGreaterThan(0);
+  });
+
+  it('names the cards that make each hand, in groups', () => {
+    const groups = (cards: string) => { const [own, ...shared] = french(cards); return madeOf(own!, shared); };
+    const named = (...list: string[]) => list.map(french);
+    expect(groups('Ac Jd 9h 7s 4c 2d')).toEqual(named('Ac'));
+    expect(groups('8c 8d Ah Ks 4c 2d')).toEqual(named('8c 8d'));
+    expect(groups('3h Ac Ad 3s 9c 4d')).toEqual(named('Ac Ad', '3h 3s'));
+    expect(groups('7c 7d 7h As 4c 2d')).toEqual(named('7c 7d 7h'));
+    expect(groups('9c 9d 9h 9s Kd 2c')).toEqual(named('9c 9d 9h 9s'));
+    expect(groups('Qc Qd Qh Js Jd Jc')).toEqual(named('Qc Qd Qh', 'Js Jd'));
+    expect(groups('Kh Qh 7h 4h 3h 2h')).toEqual(named('Kh Qh 7h 4h 3h'));
+    expect(groups('5c 4d 3h 2s Ac Kd')).toEqual(named('Ac', '2s', '3h', '4d', '5c'));
+    expect(groups('5h 4h 3h 2h Ah 5d')).toEqual(named('Ah', '2h', '3h', '4h', '5h'));
   });
 
   it('plays the board when a card does not help, and never compares suits', () => {
@@ -428,6 +442,29 @@ describe('projection', () => {
     expect(awaited({ match, seats })).toEqual(['a', 'b']);
     expect(awaited({ match: run(match, 'tick'), seats })).toEqual([]);
     expect(awaited({ match: null, seats })).toEqual([]);
+  });
+
+  it('offers a move ahead only to players whose turn is still to come in this betting round', () => {
+    const ahead = (match: Match, seatId: string) => project(model(match), { role: 'player', host: false, seatId }).ahead;
+    const free = { toCall: 0, canCheck: true, maxRaise: 29 };
+    expect(ahead(startMatch(names.slice(0, 3), settings({}), seed, 0), 'b')).toEqual(free);
+    let match = table([5, 4, 3]);
+    expect(ahead(match, 'a')).toBeNull();
+    expect(ahead(match, 'c')).toEqual(free);
+    match = run(match, 'check');
+    expect(ahead(match, 'a')).toBeNull();
+    match = run(match, 4);
+    // The raise gives the first player another turn, at a new price.
+    expect(ahead(match, 'a')).toEqual({ toCall: 4, canCheck: false, maxRaise: 25 });
+    match = run(match, 'fold');
+    expect(ahead(match, 'c')).toBeNull();
+    expect(ahead(run(match, 'call'), 'a')).toBeNull();
+    expect(project(model(match), { role: 'tv', host: false }).ahead).toBeNull();
+    const short = run(table([5, 4, 3], {}, { chips: [3, 30, 30] }), 2);
+    expect(ahead(short, 'a')).toBeNull();
+    const gone = table([5, 4, 3]);
+    gone.players[2]!.card = null;
+    expect(ahead(gone, 'c')).toBeNull();
   });
 
   it('shows everything at the reveal and the ranking at the end', () => {
