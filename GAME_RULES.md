@@ -111,9 +111,9 @@ The shuffle each round and the seat that acts first in round 1. Both must come f
 
 | State | Owner sees | Others see | Spectators / TV see | Revealed when |
 | --- | --- | --- | --- | --- |
-| A player's card | Hidden, shown as a question mark; no value is sent, also after rejoining | Every other player sees it | TV: hidden, no value is sent. Spectators and eliminated players: TBD | The reveal at the end of the round |
+| A player's card | Hidden, shown as a question mark; no value is sent, also after rejoining | Every other player still in the game sees it, also after folding | Hidden, no value is sent. Players who are out of the game and spectators get the same view as the TV | The reveal at the end of the round |
 | Shared cards (Community cards) | Hidden | Hidden | Hidden | After the first betting round, on the TV |
-| Whether a folded card was a 10 | Hidden | Visible, as they see the card | TV: hidden | The reveal |
+| Whether a folded card was a 10 | Hidden | Visible, as they see the card | Hidden | The reveal |
 | Chips, pot, bets, folds, turn, timer | Public | Public | Public | Always |
 
 A neighbour who glances at your phone can see their own card. The deal screen reminds players to tilt their phones away.
@@ -141,7 +141,6 @@ Real money or anything that can be cashed out; computer-controlled players; remo
 
 ## 9. Open questions
 
-- May spectators and eliminated players see the cards before the reveal? They could tell a player.
 - A comeback stack of 0 is allowed. Does the busted player then sit out the rest of the game?
 - Final ranking when players finish level, and when several bust in the same round of Elimination.
 - Every TBD above.
