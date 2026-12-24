@@ -98,7 +98,7 @@ Three of a kind is impossible, because each number appears only twice.
 
 - Ties split the pot. Any odd chip goes to the tied player who acts earliest.
 - The total number of chips is the same before and after each payout.
-- **Fixed rounds:** the most chips after the last round wins. Busted players get the comeback stack, once per bust.
+- **Fixed rounds:** the most chips after the last round wins. Busted players get the comeback stack, once per bust. If the host set it to 0, a busted player is out and watches until the game ends; if only one player has chips left, the game ends early.
 - **Elimination:** busted players are out and watch. The last player with chips wins.
 - The TV shows the final ranking, and the host can start a rematch with the same settings.
 - Ranking of players who finish level: TBD
@@ -141,6 +141,5 @@ Real money or anything that can be cashed out; computer-controlled players; remo
 
 ## 9. Open questions
 
-- A comeback stack of 0 is allowed. Does the busted player then sit out the rest of the game?
 - Final ranking when players finish level, and when several bust in the same round of Elimination.
 - Every TBD above.

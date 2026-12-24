@@ -17,6 +17,7 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 - Second betting round (owner's call, 2026-12-24): the same player starts as in the first; if they folded, the next seat still in. Also skipping an all-in starter is the agent's reading.
 - Long Elimination games (owner's call, 2026-12-24): not a problem, so no round limit and no rising ante. The template's 4-hour limit on every room stays as a technical safeguard (agent).
 - Watching (owner's call, 2026-12-24): players who are out of the game do not see cards before the reveal, so they cannot tip anyone off. Giving any other spectator the same TV view, and letting a player who only folded this round keep seeing the others' cards, are the agent's readings.
+- Comeback stack of 0 (owner's call, 2026-12-24): a busted player is out and watches until the game ends. Ending early when one player has all the chips is the agent's reading.
 
 ## Inherited from the template (2026-12-03)
 
