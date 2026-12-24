@@ -1,12 +1,13 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { compareHands, deck, generator, handOf, shuffledDeck } from '../src/engine/cards';
 import { applyEvent, optionsFor, potOf, potsFor, rankingOf, refuseMove, replayMatch, startMatch, type GameEvent, type Match, type Move, type Replay } from '../src/engine/game';
-import { defaultSettings, limits, maxGameMs, settingsSchema, type Settings } from '../src/engine/settings';
+import { defaultSettings, limits, maxGameMs, fullSettings, type Settings } from '../src/engine/settings';
 import { project, visibleCard, type RoomModel } from '../src/shared/projection';
 
 const seed = '00112233445566778899aabbccddeeff';
 const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-const settings = (changes: Partial<Settings> = {}) => settingsSchema.parse(changes);
+const settings = (changes: Partial<Settings> = {}) => fullSettings.parse({ ...defaultSettings, ...changes });
 const chipsIn = (match: Match) => match.players.reduce((sum, player) => sum + player.chips, 0) +
   (match.phase === 'reveal' || match.phase === 'finished' ? 0 : potOf(match));
 
@@ -98,6 +99,15 @@ describe('betting', () => {
       { amount: 10, winners: ['c'], returned: false }, { amount: 15, winners: ['b'], returned: true }]);
     expect(match.result!.won).toEqual([{ id: 'a', amount: 15 }, { id: 'c', amount: 10 }]);
     expect(stacks(match)).toEqual([15, 20, 10]);
+  });
+
+  it('gives an uncalled raise back instead of counting it as winnings', () => {
+    const match = run(table([9, 10, 7], { cap: 'none' }), 5, 'call', 10, 'fold', 'fold');
+    expect(match.result).toMatchObject({ uncontested: true, won: [{ id: 'c', amount: 28 }],
+      pots: [{ amount: 28, winners: ['c'], returned: false }, { amount: 10, winners: ['c'], returned: true }] });
+    expect(stacks(match)).toEqual([24, 14, 52]);
+    const view = project({ code: 'ABCDE', allowAgents: true, settings: match.settings, match, revision: 1, seats: [] }, { role: 'tv', host: false });
+    expect(view.match!.pot).toBe(28);
   });
 
   it('goes straight to the reveal when nobody can bet, and offers no raise nobody can answer', () => {
@@ -249,6 +259,14 @@ describe('simulated games', () => {
         "[88,"c",[[0,null],[0,1],[429,8]]]",
       ]
     `);
+  });
+});
+
+describe('playtests', () => {
+  const folder = new URL('../playtests/', import.meta.url);
+  it.each(readdirSync(folder).filter(name => name.endsWith('.replay.json')))('replays %s to the same ranking', name => {
+    const replay = JSON.parse(readFileSync(new URL(name, folder), 'utf8')) as Replay;
+    expect(rankingOf(replayMatch(replay))).toEqual(replay.ranking);
   });
 });
 

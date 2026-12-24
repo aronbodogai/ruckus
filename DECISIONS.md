@@ -22,6 +22,17 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 - Chip stacks (owner's request, 2026-12-24): players with more chips get a visibly bigger stack by their name. The shared scale, the pot's stack and the smaller reveal cards that make room are the agent's choices.
 - Build approval (owner, 2026-12-24): rules, requirements, overrides and look approved; the headless build starts.
 
+### Made while building (2026-12-24, by the agent)
+
+- A comeback stack is paid at the start of the next round, so nobody gets one after the last round and it cannot change the final ranking.
+- Nobody can raise when no other player could answer the raise. Folding is allowed also when checking is free.
+- The deal and the opening of the shared cards take 3 seconds each, the reveal 10 seconds. After that the game goes on by itself.
+- The 4-hour limit takes effect at the end of a round.
+- Seats can be removed only in the lobby. A new TV replaces the connected one. A rematch goes back to the lobby with the same seats and settings.
+- Someone who hosts and plays has one credential for both, instead of the template's separate host and player tokens: it is one phone.
+- Names have at most 16 characters, so that eight of them fit on the TV.
+- Not in this stage: agent login through Cloudflare Access (NFR-MCP-8), problem reports (NFR-REP-1 to 8) and hosting (NFR-ENV-7).
+
 ### Requirements tuned to the rules (2026-12-24, by the agent; approved by the owner the same day)
 
 - NFR-PERF-1, NFR-PERF-2, NFR-CAP-1, NFR-CAP-2, NFR-CAP-4, NFR-MCP-2: tests use scripted players, because the game has no bots (§2). Latency target relaxed to 500 ms through the profile, because turns take seconds (§3).

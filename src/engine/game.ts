@@ -216,7 +216,10 @@ function play(match: Match, move: Move, timedOut: boolean, now: number) {
 
 /** Splits the chips into a main pot and side pots by how much each player still in has put in. */
 export function potsFor(players: Pick<Player, 'id' | 'paid' | 'folded'>[]): { amount: number; eligible: string[]; payers: number }[] {
-  const levels = [...new Set(players.filter(player => !player.folded).map(player => player.paid))].sort((left, right) => left - right);
+  // What the highest bettor paid above everyone else, also above those who folded, was never matched and stands apart.
+  const matched = players.map(player => player.paid).sort((left, right) => right - left)[1]!;
+  const levels = [...new Set([...players.filter(player => !player.folded).map(player => player.paid), matched])]
+    .filter(level => players.some(player => !player.folded && player.paid >= level)).sort((left, right) => left - right);
   let below = 0;
   return levels.map((level, index) => {
     const top = index === levels.length - 1 ? Infinity : level;

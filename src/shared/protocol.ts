@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Replay } from '../engine/game';
-import { settingsSchema } from '../engine/settings';
+import { fullSettings } from '../engine/settings';
 import type { View } from './projection';
 
 export const displayName = z.string().trim().min(1).max(16).regex(/^[^\p{Cc}\p{Cf}]+$/u);
@@ -23,14 +23,13 @@ export type Role = 'player' | 'host' | 'spectator' | 'tv';
 export type Access = { role: Role; host: boolean; seatId?: string };
 export type Admission = Credentials & { role: Role; seatId?: string };
 
-export const partialSettings = settingsSchema.partial();
 export const actions = {
   check: z.object({ turn }).strict(),
   call: z.object({ turn }).strict(),
   raise: z.object({ turn, by }).strict(),
   fold: z.object({ turn }).strict(),
   start: z.object({}).strict(),
-  settings: z.object({ settings: settingsSchema, allowAgents: z.boolean() }).strict(),
+  settings: z.object({ settings: fullSettings, allowAgents: z.boolean() }).strict(),
   remove_seat: z.object({ seatId: z.uuid() }).strict(),
   pair_tv: z.object({}).strict(),
   rematch: z.object({}).strict(),

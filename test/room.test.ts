@@ -278,6 +278,7 @@ describe('agent tools', () => {
     const auth = { room, token };
     expect((await tool('get_rules', {}, actor)).rules.length).toBeGreaterThan(5);
     expect((await tool('set_settings', { ...auth, settings: { ante: 3 } }, actor)).view.settings).toEqual({ ...defaultSettings, ante: 3 });
+    expect((await tool('set_settings', { ...auth, settings: { rounds: 4 } }, actor)).view.settings).toEqual({ ...defaultSettings, ante: 3, rounds: 4 });
     const failed = await rpc('tools/call', { name: 'start_game', arguments: auth }, actor);
     expect(failed).toMatchObject({ isError: true, structuredContent: { code: 'TOO_FEW_SEATS' } });
     expect(JSON.stringify(failed.content)).toContain('at least 2 players');
@@ -285,5 +286,7 @@ describe('agent tools', () => {
     expect(view.seats).toMatchObject([{ name: 'Ada', kind: 'agent' }]);
     const waited = await tool('wait_for_change', { ...auth, after: view.revision, timeoutMs: 300 }, actor);
     expect(waited).toMatchObject({ timedOut: true, view: { revision: view.revision } });
+    // A number that is too high waits as well, so a miscounting agent does not spin.
+    expect(await tool('wait_for_change', { ...auth, after: view.revision + 5, timeoutMs: 100 }, actor)).toMatchObject({ timedOut: true });
   });
 });

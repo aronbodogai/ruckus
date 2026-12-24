@@ -19,11 +19,11 @@ export const limits = {
 } as const;
 export type NumberSetting = keyof typeof limits;
 
-const amount = (key: NumberSetting) => z.number().int().min(limits[key].min).max(limits[key].max).default(limits[key].initial);
-export const settingsSchema = z.object({
-  mode: z.enum(['classic', 'community']).default('classic'),
-  end: z.enum(['rounds', 'elimination']).default('rounds'),
-  cap: z.enum(['stack', 'fixed', 'none']).default('stack'),
+const amount = (key: NumberSetting) => z.number().int().min(limits[key].min).max(limits[key].max);
+export const fullSettings = z.object({
+  mode: z.enum(['classic', 'community']),
+  end: z.enum(['rounds', 'elimination']),
+  cap: z.enum(['stack', 'fixed', 'none']),
   rounds: amount('rounds'),
   startingChips: amount('startingChips'),
   ante: amount('ante'),
@@ -31,5 +31,10 @@ export const settingsSchema = z.object({
   turnSeconds: amount('turnSeconds'),
   comeback: amount('comeback'),
 }).strict();
-export type Settings = z.infer<typeof settingsSchema>;
-export const defaultSettings: Settings = settingsSchema.parse({});
+export type Settings = z.infer<typeof fullSettings>;
+export const defaultSettings: Settings = {
+  mode: 'classic', end: 'rounds', cap: 'stack', rounds: limits.rounds.initial, startingChips: limits.startingChips.initial, ante: limits.ante.initial,
+  capChips: limits.capChips.initial, turnSeconds: limits.turnSeconds.initial, comeback: limits.comeback.initial,
+};
+/** A change to some settings. It has no defaults, so what is left out stays as it was. */
+export const partialSettings = fullSettings.partial();

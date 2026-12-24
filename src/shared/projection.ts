@@ -27,7 +27,8 @@ function publicPlayer(match: Match, player: Player, viewer: Player | undefined) 
 function publicMatch(match: Match, viewer: Player | undefined) {
   const { phase, round, stage, starter, actor, turn, deadline, topBet, chipUnit, result } = match;
   return {
-    phase, round, stage, starter, actor, turn, deadline, topBet, chipUnit, result, pot: potOf(match),
+    phase, round, stage, starter, actor, turn, deadline, topBet, chipUnit, result,
+    pot: result ? result.pots.reduce((sum, pot) => sum + (pot.returned ? 0 : pot.amount), 0) : potOf(match),
     shared: match.shared.map(card => match.sharedOpen ? card : null),
     players: match.players.map(player => publicPlayer(match, player, viewer)),
     ranking: phase === 'finished' ? rankingOf(match) : null,

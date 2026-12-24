@@ -1,8 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { z } from 'zod';
-import { actions, createInput, credentials, joinInput, pairInput, partialSettings, revision, watchInput,
+import { actions, createInput, credentials, joinInput, pairInput, revision, watchInput,
   type Action, type Credentials, type ServerMessage, type Snapshot } from '../shared/protocol';
+import { partialSettings } from '../engine/settings';
 import { catalog } from '../shared/i18n';
 import { createRoom, enterRoom, pairRoom } from './gateway';
 import { failure, hash, readInput } from './security';
@@ -48,7 +49,7 @@ async function exchange(env: Env, auth: Credentials, options: SocketOptions = {}
       if (options.action) {
         if (!sent) socket.send(JSON.stringify(options.action));
         sent = true;
-      } else if (options.after !== frame.view.revision) {
+      } else if (options.after === undefined || frame.view.revision > options.after) {
         finish(frame);
       }
     });
@@ -89,7 +90,7 @@ export async function handleMcp(request: Request, env: Env, actor: string) {
     async ({ code }) => output(await pairRoom(env, actor, code)));
   server.registerTool('get_state', { description: 'Get the latest state as you are allowed to see it.', inputSchema: credentials },
     async (auth, context) => output(await exchange(env, auth, { signal: context.signal })));
-  server.registerTool('wait_for_change', { description: 'Wait up to 30 seconds for a change. Pass your latest view.revision as after. A timeout is normal and returns timedOut: true with the same revision; call it again.',
+  server.registerTool('wait_for_change', { description: 'Wait up to 30 seconds for a change. Pass your latest view.revision as after. It returns the newest state, so quick changes in between can be skipped. A timeout is normal and returns timedOut: true with the same revision; call it again.',
     inputSchema: credentials.extend({ after: revision, timeoutMs: z.number().int().min(100).max(30_000).default(30_000) }) },
     async ({ after, timeoutMs, ...auth }, context) => output(await exchange(env, auth, { after, timeoutMs, signal: context.signal })));
 
@@ -111,7 +112,7 @@ export async function handleMcp(request: Request, env: Env, actor: string) {
   register('create_tv_code', 'Host only. Issue a five-minute, single-use code for the TV.', actions.pair_tv, () => ({ type: 'pair_tv', seq: seq() }));
   register('export_game', 'Host only. Export the finished game as a replay with its seed and every move.', actions.export_game, () => ({ type: 'export_game', seq: seq() }));
   register('rematch', 'Host only. After the final ranking, take the same seats and settings back to the lobby. Export first to keep the replay.', actions.rematch, () => ({ type: 'rematch', seq: seq() }));
-  server.registerTool('set_settings', { description: 'Host only, in the lobby. Change any settings; what you leave out stays the same.',
+  server.registerTool('set_settings', { description: 'Host only, in the lobby. Change any settings; what you leave out stays the same. capChips counts only with cap fixed; rounds and comeback only with end rounds.',
     inputSchema: credentials.extend({ settings: partialSettings.default({}), allowAgents: z.boolean().optional() }) }, async ({ settings, allowAgents, ...auth }, context) => {
     const state = await exchange(env, auth, { signal: context.signal });
     if (state.type === 'error') return output(state);
