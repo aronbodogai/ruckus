@@ -62,7 +62,7 @@ Choices made where `GAME_RULES.md` was silent, ambiguous or could not be followe
 
 ## Hands at the reveal and moves chosen ahead (2026-12-24)
 
-- The Community cards reveal names everyone's hand and animates it (owner's call). The agent chose how: names appear from the worst hand to the best, the winner's cards jump up in the groups that make the hand, and from three of a kind up suits rain down, more for better hands. Folded players' hands are named too. If everyone else folded, nothing rains.
+- The Community cards reveal names everyone's hand and animates it (owner's call). The agent chose how: names appear from the worst hand to the best, the winner's cards jump up in the groups that make the hand, and from three of a kind up suits rain down, more for better hands. Folded players' hands are named too. When players hold the same kind of hand, the tag also names the card that settles it, for example "8 kicker" (owner's call, 2026-12-25). If everyone else folded, nothing rains.
 - Players can choose a move before their turn (owner's call), and a check does not go through if somebody raised. The agent's readings: a call or raise is also dropped when the price has changed, a raise also when it has become bigger than the cap allows, a fold always stands, and a choice ends with the betting round.
 - The choice stays on the player's phone until their turn, so no other screen can receive it. A reload or a phone that is off loses it, and the turn timer applies as usual. Agents have no tool for it, because a call to `wait_for_change` already tells them when it is their turn (agent).
 

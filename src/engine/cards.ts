@@ -113,3 +113,15 @@ export function compareHands(left: Hand, right: Hand): number {
   }
   return 0;
 }
+
+/**
+ * Which entry of a hand's score settles it among the hands of the same kind, or null when none has to. A losing hand
+ * loses to the best one there. The best hand needs the furthest entry that sets it apart from another.
+ */
+export function decidedAt(hand: Hand, hands: readonly Hand[]): number | null {
+  const same = hands.filter(other => other.kind === hand.kind);
+  const best = same.reduce((left, right) => compareHands(right, left) > 0 ? right : left, hand);
+  const splitFrom = (other: Hand) => hand.score.findIndex((value, index) => value !== other.score[index]);
+  const at = compareHands(best, hand) > 0 ? splitFrom(best) : Math.max(-1, ...same.map(splitFrom));
+  return at < 0 ? null : at;
+}
