@@ -1,29 +1,51 @@
 import { useState, type CSSProperties } from 'react';
-import { ace, compareHands, handKinds, handOf, isFrench, madeOf, suitOf, type Hand } from '../engine/cards';
+import { ace, compareHands, decidedAt, handKinds, handOf, isFrench, madeOf, suitOf, type Hand } from '../engine/cards';
 import type { MatchView, PlayerView } from '../shared/projection';
 import { suits } from './pieces';
-import { rankName, text } from './text';
+import { ranksWord, rankWord, text } from './text';
 
 const isRoyal = ({ kind, score }: Hand) => kind === 'straightFlush' && score[1] === ace;
 
+/** `tall` keeps all tags the same height as soon as one of them has a second line. */
+type Held = { hand: Hand; order: number; decider: string | null; tall: boolean };
+
 /** A hand in a few words: "Pair of 9s". */
 export function handName(hand: Hand): string {
-  const rank = rankName(hand.score[1]! * 10);
-  return text(isRoyal(hand) ? 'has_royal' : 'has_' + hand.kind as 'has_pair', { rank });
+  const rank = hand.score[1]!;
+  return text(isRoyal(hand) ? 'has_royal' : 'has_' + hand.kind as 'has_pair', { rank: hand.kind === 'high' ? rankWord(rank) : ranksWord(rank) });
+}
+
+/** What settles a hand against others of its kind, unless its name already says so: "8 kicker". */
+function deciderOf(hand: Hand, hands: Hand[]): string | null {
+  const at = decidedAt(hand, hands);
+  if (at === null) return null;
+  const rank = hand.score[at]!;
+  switch (hand.kind) {
+    case 'straightFlush': return isRoyal(hand) ? null : text('has_high', { rank: rankWord(rank) });
+    case 'straight': return text('has_high', { rank: rankWord(rank) });
+    case 'flush': return text(at === 1 ? 'has_high' : 'kicker', { rank: rankWord(rank) });
+    case 'fullHouse': return text(at === 1 ? 'has_three' : 'has_pair', { rank: ranksWord(rank) });
+    case 'twoPair': return at < 3 ? text('has_pair', { rank: ranksWord(rank) }) : text('kicker', { rank: rankWord(rank) });
+    default: return at === 1 ? null : text('kicker', { rank: rankWord(rank) });
+  }
 }
 
 /** What everyone holds at a Community cards reveal, also those who folded, and when each hand is shown: the best comes last. */
-export function handsAtReveal(match: MatchView): Map<string, { hand: Hand; order: number }> {
+export function handsAtReveal(match: MatchView): Map<string, Held> {
   const shared = match.shared.filter(card => card !== null);
   if (match.phase !== 'reveal' || !shared.length) return new Map();
   const held = match.players.filter(player => player.card !== null).map(player => ({ player, hand: handOf(player.card!, shared) }));
   held.sort((left, right) => Number(right.player.folded) - Number(left.player.folded) || compareHands(left.hand, right.hand));
-  return new Map(held.map(({ player, hand }, order) => [player.id, { hand, order }]));
+  const contenders = held.filter(({ player }) => !player.folded).map(({ hand }) => hand);
+  const deciders = held.map(({ player, hand }) => player.folded ? null : deciderOf(hand, contenders));
+  const tall = deciders.some(decider => decider !== null);
+  return new Map(held.map(({ player, hand }, order) => [player.id, { hand, order, decider: deciders[order] ?? null, tall }]));
 }
 
-export function HandTag({ held, player }: { held: { hand: Hand; order: number } | undefined; player: PlayerView }) {
+export function HandTag({ held, player }: { held: Held | undefined; player: PlayerView }) {
   if (!held) return null;
-  return <em className={'hand-tag' + (player.folded ? ' gone' : '')} style={{ '--order': held.order } as CSSProperties}>{handName(held.hand)}</em>;
+  return <em className={'hand-tag' + (player.folded ? ' gone' : '') + (held.tall ? ' tall' : '')} style={{ '--order': held.order } as CSSProperties}>
+    {handName(held.hand)}{held.decider && <small>{held.decider}</small>}</em>;
 }
 
 /** For each card of the winning hand, the group with which it jumps up. */

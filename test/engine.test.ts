@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { compareHands, costsToFold, deck, frenchDeck, generator, handOf, madeOf, shuffledDeck } from '../src/engine/cards';
+import { compareHands, costsToFold, deck, frenchDeck, generator, decidedAt, handOf, madeOf, shuffledDeck } from '../src/engine/cards';
 import { applyEvent, optionsFor, potOf, potsFor, rankingOf, refuseMove, replayMatch, startMatch, type GameEvent, type Match, type Move, type Replay } from '../src/engine/game';
 import { defaultSettings, limits, maxGameMs, fullSettings, type Settings } from '../src/engine/settings';
 import { botDelay, botMove, botNames, winChance } from '../src/shared/bot';
@@ -86,6 +86,22 @@ describe('cards', () => {
     expect(groups('Kh Qh 7h 4h 3h 2h')).toEqual(named('Kh Qh 7h 4h 3h'));
     expect(groups('5c 4d 3h 2s Ac Kd')).toEqual(named('Ac', '2s', '3h', '4d', '5c'));
     expect(groups('5h 4h 3h 2h Ah 5d')).toEqual(named('Ah', '2h', '3h', '4h', '5h'));
+  });
+
+  it('finds what settles hands of the same kind', () => {
+    const at = (board: string, ...own: string[]) => {
+      const hands = own.map(card => handOf(french(card)[0]!, french(board)));
+      return hands.map(hand => decidedAt(hand, hands));
+    };
+    // The 8, the 6 and the 3 beside a pair of aces, a jack and a ten.
+    expect(at('Ac Jh 3s Th Ad', '8h', '6d', '2d')).toEqual([4, 4, 4]);
+    // The king is enough against a 9, but the winner's own 9 beats an 8.
+    expect(at('Ac Ad 4s 3h 2c', 'Kh', '9d')).toEqual([2, 2]);
+    expect(at('9c 8d 4s 3h 2c', '9h', '8h')).toEqual([1, 1]);
+    expect(at('Kc Kd 9s 9h 4c', 'Kh', '9d')).toEqual([1, 1]);
+    // A pair does not have to be settled against no pair, nor a shared best hand against itself.
+    expect(at('Ac Jh 9s 5h 4d', 'Ah', '2d')).toEqual([null, null]);
+    expect(at('Ac Kc Qh Jd 9s', '2h', '3d')).toEqual([null, null]);
   });
 
   it('plays the board when a card does not help, and never compares suits', () => {

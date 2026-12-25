@@ -44,7 +44,7 @@ Radii: 10 px controls, 16 px panels, 24 px full sections. Spacing on a 4 px grid
 - **Phone, your turn:** everyone else's cards, own card as a dashed question mark, pot, own chips, amount to call, raise stepper up to the cap, fold, and check or call.
 - **Phone, waiting:** the same cards and whose turn it is. While your turn is still to come, the buttons are outlined and choose a move ahead; the chosen one turns yellow. Otherwise they are disabled, with the reminder to tilt the phone away. Community cards mode adds the five shared cards.
 - **TV, betting:** pot, whose turn, timer, and every seat in table order with a face-down card, chips and last action. Community cards mode adds the shared cards.
-- **TV, reveal:** all cards flip at once; winner, folded cards and any penalty for a folded 10 or ace are called out, with how many are ready. In Community cards every seat has a tag with its hand (outlined if folded), the winner's cards are lifted and outlined, and suits rain for three of a kind or better.
+- **TV, reveal:** all cards flip at once; winner, folded cards and any penalty for a folded 10 or ace are called out, with how many are ready. In Community cards every seat has a tag with its hand (outlined if folded) and, among equal kinds, the card that settles it, the winner's cards are lifted and outlined, and suits rain for three of a kind or better.
 - **Phone, reveal:** the result and a Ready button.
 - **Results:** ranking, tie-breaks explained, export for the host.
 - **TV (`/tv`):** a large QR code that the host's phone scans, with the code form beside it, then the public board.
